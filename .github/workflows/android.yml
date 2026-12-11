@@ -1,0 +1,32 @@
+# Runs the engine, bulb and Android tests, lint and builds on GitHub's Linux machines.
+name: Android
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npm run test -w @light-tuner/core
+      - run: npm run test -w @light-tuner/lights
+      - run: npm run build
+      - name: Android tests and build
+        working-directory: apps/android
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug bundleRelease --console=plain
+      - run: node tools/android-results.mjs
+        if: always()
+      - uses: actions/upload-artifact@v5
+        with: { name: android-test-build, path: apps/android/app/build/outputs/apk/debug/app-debug.apk }

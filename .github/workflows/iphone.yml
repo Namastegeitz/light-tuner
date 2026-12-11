@@ -1,0 +1,38 @@
+# Builds the iPhone app and runs its tests on a simulated iPhone, on GitHub's Macs. No Apple account is needed.
+# Mac time is the costly part, so this runs only when something the iPhone app uses has changed.
+name: iPhone
+on:
+  push:
+    paths: ['apps/ios/**', 'apps/phone/**', 'packages/core/**', 'tools/build-ios-assets.mjs', 'tools/ios-project.mjs', 'tools/check-ios-project.mjs', 'package*.json', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run build:ios
+      - run: node tools/check-ios-project.mjs
+      - name: Build and test on an iPhone simulator
+        working-directory: apps/ios
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone [0-9]+( Pro)? \(' | sed 's/ ($//')
+          echo "Testing on $DEVICE"
+          xcodebuild -project LightTuner.xcodeproj -scheme LightTuner -destination "platform=iOS Simulator,name=$DEVICE" \
+            -resultBundlePath ../../ios-results CODE_SIGNING_ALLOWED=NO test > ../../ios-build.log 2>&1
+      - name: Summary of errors and test results
+        if: always()
+        run: grep -E "error:|warning: .*deprecated|\*\* (BUILD|TEST)|Test Case .* (passed|failed)|Executed" ios-build.log | awk '!seen[$0]++' | head -150
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: iphone-results, path: "ios-build.log\nios-results" }

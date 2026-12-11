@@ -56,7 +56,7 @@ Google also wants a short video. Record it on your phone: open the app, tap the 
 - One iPhone build and test run should take roughly 10 to 15 minutes, about US$0.60 to US$0.90. That is my estimate, not yet measured.
 
 1. Put the project on GitHub as a **private** project. I'll ask before doing this, because it is the first time the code would leave this PC.
-2. The **Checks** workflow then builds the iPhone app and runs its tests on a simulated iPhone, automatically on every change. It needs no Apple account.
+2. The **iPhone** workflow then builds the iPhone app and runs its tests on a simulated iPhone, whenever something it uses changes. The **Android** workflow runs the Android tests on every change. Neither needs an Apple account.
 3. After joining Apple's program:
    - In App Store Connect, create the app with the bundle ID.
    - Under Users and Access, Integrations, make an **App Store Connect API key**.
@@ -71,6 +71,6 @@ Google also wants a short video. Record it on your phone: open the app, tap the 
 ## What has and has not been checked
 
 - **Android:** builds cleanly, and the release bundle is about 215 KB. 67 tests pass on simulated Android 9, 13 and 15. Not yet run on a real phone or the Android emulator.
-- **iPhone:** the Swift code has not been compiled. This PC cannot run Apple's tools, so the Checks workflow is its first real build.
+- **iPhone:** the Swift code has not been compiled. This PC cannot run Apple's tools, so the iPhone workflow is its first real build.
   - What is tested here: the engine file it runs (76 engine tests), the page's iPhone bridge (browser tests), the project file's structure, and every user-facing string.
   - Expect a few small compile fixes on the first run.
