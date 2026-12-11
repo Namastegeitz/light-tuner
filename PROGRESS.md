@@ -13,7 +13,7 @@ Updated December 11, 2026. The brief is `docs/BRIEF.md`. Store release steps are
 | Phase 4: iPhone app (`apps/ios`) | Written, not yet compiled | Engine, bridge, project file and wording checked here. First compile happens on GitHub's Mac |
 | Store release (both) | Ready except for your accounts and decisions | `docs/store/` has the text, pictures, answers and steps |
 | Phase 5: Windows tray app | Not started | Waits for your approval of the phone apps, and for Electron and koffi |
-| Phase 6: smart bulbs (`packages/lights`) | Not started | Next |
+| Phase 6: smart bulbs (`packages/lights`) | Rules and simulator done. Brand adapter waits for your bulb brand | 21 simulator tests, one or more for every rule in the brief |
 | Phase 7: extras | Not started | Each item needs your yes |
 
 ## Android app
@@ -33,6 +33,17 @@ Updated December 11, 2026. The brief is `docs/BRIEF.md`. Store release steps are
 - Same main screen inside the app, with its own tint (an app cannot tint the whole iPhone).
 - Native extras: Home Screen and Lock Screen widgets with a countdown to wind-down, a Night light button for Control Center, two Siri phrases, a Shortcuts action "Is it evening in Light Tuner?", wind-down notifications for the next 30 days, and the flashlight reading light.
 - Widgets, reminders and Siri use the same engine file as the web app, run by Apple's JavaScriptCore, so there is no third copy of the engine.
+
+## Smart bulbs
+
+- One adapter interface (discover, pair, connect, listLights, setWhite, setColour, off, getState). Only the simulator exists so far.
+- The simulator refuses anything a real bulb could not do, so a test fails if Light Tuner asks for it.
+- Every rule in the brief has a test: clamping to each bulb's range, red skipped on white-only bulbs, the hand wins, never switching a light on, the 20% floor in safe rooms, slow retries when offline, a stuck hub never holding anything up, and pairing keys kept only in the credential store.
+- Choices the brief left open:
+  - "Gently" moves half as far from daytime white and never switches a room off.
+  - Stairs, hallway, kitchen and bathroom stay white at night, never red, for safe walking.
+  - A light switched off by hand does not put its room on hold, because that would block the night light and the wake-up fade. A light changed or switched on by hand does.
+- The phones cannot drive bulbs: the Android app has no internet permission, which also blocks the home network. Bulbs run from the Windows app, or from the hub's own schedule where the brand has one.
 
 ## Not tested yet
 
@@ -57,3 +68,5 @@ Updated December 11, 2026. The brief is `docs/BRIEF.md`. Store release steps are
 - Google Play account (US$25 once) and Apple Developer Program (US$99 a year), when you are ready.
 - Putting the code on a private GitHub project, so the iPhone app can be built.
 - Electron and koffi for the Windows app, and the Security Guidance plugin: not installed, awaiting your yes.
+- Which smart bulbs you own, whether they have a hub, and which rooms to include.
+- What "premium bulbs and back lighting" should mean as a paid add-on, and its price. No payment work starts without your yes.

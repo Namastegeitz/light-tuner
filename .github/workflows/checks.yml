@@ -18,6 +18,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
       - run: npm run test -w @light-tuner/core
+      - run: npm run test -w @light-tuner/lights
       - run: npm run build
       - name: Android tests and build
         working-directory: apps/android

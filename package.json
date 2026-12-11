@@ -7,7 +7,7 @@
     "apps/phone"
   ],
   "scripts": {
-    "test": "npm run test -w @light-tuner/core && npm run test -w @light-tuner/phone",
+    "test": "npm run test -w @light-tuner/core && npm run test -w @light-tuner/lights && npm run test -w @light-tuner/phone",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "dev": "npm run dev -w @light-tuner/phone",
     "build": "npm run build -w @light-tuner/phone",

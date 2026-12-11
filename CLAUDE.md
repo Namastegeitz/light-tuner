@@ -11,7 +11,7 @@ Phones first. The full brief is `docs/BRIEF.md`. Read it and `PROGRESS.md` befor
 - `phase0/`: the small on/off switch tests.
 
 ## Commands (run from the repo root)
-- `npm test`: core tests, then phone app browser tests (uses the installed Microsoft Edge)
+- `npm test`: core tests, bulb tests, then phone app browser tests (uses the installed Microsoft Edge)
 - `npm run dev`: phone app on http://localhost:5173
 - `npm run build`: static files in `apps/phone/dist`
 - `npm run typecheck`

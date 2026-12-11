@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 
 interface Host { saved: string; torch: boolean; reminders: boolean; sent: Record<string, unknown>[] }
 declare global { interface Window { LightTunerIOS: Host & { post(m: Record<string, unknown>): void }; lightTunerOpen?: (id: string) => void; lightTunerChanged?: () => void } }
@@ -82,12 +81,4 @@ test('no flashlight option on a phone without one', async ({ page }) => {
   await openInApp(page, '22:30', undefined, { torch: false });
   await page.locator('[data-open=lamp]').click();
   await expect(page.locator('#lampTorch')).toBeHidden();
-});
-
-test('the app’s own strings follow the wording rules too', () => {
-  const swift = ['LightTuner/Page.swift', 'LightTuner/Shortcuts.swift', 'Shared/Intents.swift', 'Shared/Engine.swift', 'Widgets/Widgets.swift']
-    .map((f) => readFileSync(`../ios/${f}`, 'utf8')).join('\n');
-  const strings = [...swift.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)].map((m) => m[1]!).join('\n');
-  expect(strings.length).toBeGreaterThan(200);
-  expect(strings).not.toMatch(/\btreat|\bcure|\bheal|therap|medical|improves? (your )?sleep|protects? your|huberman|\bkelvin|\blux\b|melanopic/i);
 });

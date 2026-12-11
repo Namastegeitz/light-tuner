@@ -65,3 +65,17 @@ test('the store listings follow the wording rules and fit the stores’ limits',
   expect(readFileSync('../../docs/store/app-store/listing.md', 'utf8')).toContain(DISCLAIMER);
   check(readFileSync('../../docs/store/privacy.html', 'utf8'), 'privacy policy');
 });
+
+test('every string in the iPhone app and the bulb module follows the wording rules', () => {
+  const files = [
+    ...['LightTuner/Page.swift', 'LightTuner/Shortcuts.swift', 'LightTuner/LightTunerApp.swift', 'Shared/Intents.swift', 'Shared/Engine.swift', 'Shared/SharedStore.swift', 'Widgets/Widgets.swift'].map((f) => `../ios/${f}`),
+    ...readdirSync('../../packages/lights/src').map((f) => `../../packages/lights/src/${f}`),
+  ];
+  let seen = 0;
+  for (const f of files) {
+    const code = readFileSync(f, 'utf8').replaceAll(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+    for (const m of code.matchAll(/'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"/g)) { check(m[1] ?? m[2] ?? '', f); seen++; }
+  }
+  expect(seen).toBeGreaterThan(100);
+  check(readFileSync('../ios/LightTuner/Info.plist', 'utf8'), 'iPhone Info.plist');
+});
