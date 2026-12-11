@@ -45,6 +45,16 @@ Updated December 11, 2026. The brief is `docs/BRIEF.md`. Store release steps are
   - A light switched off by hand does not put its room on hold, because that would block the night light and the wake-up fade. A light changed or switched on by hand does.
 - The phones cannot drive bulbs: the Android app has no internet permission, which also blocks the home network. Bulbs run from the Windows app, or from the hub's own schedule where the brand has one.
 
+## Skills for future apps
+
+Four Claude skills, distilled from this build, are in `claude projects/.claude/skills`:
+- `android-webview-app`: an Android app around a local web screen, set up on Windows without admin rights.
+- `ios-app-from-windows`: iPhone apps built and tested on GitHub's Macs, then TestFlight.
+- `app-store-release`: both stores' costs, forms, limits, pictures, privacy policy and a wording test.
+- `shared-core-engine`: one tested engine for web, Android and iPhone.
+
+They load in Claude sessions opened in the `claude projects` folder.
+
 ## Not tested yet
 
 - Nothing has run on a real phone. The Android emulator needs a hypervisor driver this PC does not have, and installing one needs an administrator.
