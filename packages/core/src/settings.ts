@@ -6,7 +6,7 @@ export interface DayTimes { wake: number; bed: number }
 
 export interface Settings extends DayTimes {
   /** Times for single days, keyed by the date the user wakes up, as "2026-12-10". */
-  oneDay: Record<string, DayTimes>;
+  oneDay: Record<string, Partial<DayTimes>>;
   mode: Mode;
   /** Used by "custom" mode only: when warming starts and when true colour is back. */
   customStart: number;
@@ -44,12 +44,15 @@ function readPlace(v: unknown): Place | null {
 /** Makes saved or imported settings safe to use. Anything missing or broken falls back to its default. */
 export function readSettings(raw: unknown, defaults: Readonly<Settings> = DEFAULTS): Settings {
   const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
-  const oneDay: Record<string, DayTimes> = {};
+  const oneDay: Record<string, Partial<DayTimes>> = {};
   if (typeof r['oneDay'] === 'object' && r['oneDay'] !== null) {
     for (const [key, v] of Object.entries(r['oneDay']).slice(0, 60)) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || typeof v !== 'object' || v === null) continue;
       const t = v as Record<string, unknown>;
-      oneDay[key] = { wake: minutes(t['wake'], defaults.wake), bed: minutes(t['bed'], defaults.bed) };
+      const one: Partial<DayTimes> = {};
+      if (typeof t['wake'] === 'number' && Number.isFinite(t['wake'])) one.wake = minutes(t['wake'], 0);
+      if (typeof t['bed'] === 'number' && Number.isFinite(t['bed'])) one.bed = minutes(t['bed'], 0);
+      if (Object.keys(one).length) oneDay[key] = one;
     }
   }
   const mode = r['mode'];
@@ -68,7 +71,10 @@ export function readSettings(raw: unknown, defaults: Readonly<Settings> = DEFAUL
   };
 }
 
-export const timesFor = (date: LocalDate, s: Settings): DayTimes => s.oneDay[dateKey(date)] ?? s;
+export const timesFor = (date: LocalDate, s: Settings): DayTimes => {
+  const one = s.oneDay[dateKey(date)];
+  return { wake: one?.wake ?? s.wake, bed: one?.bed ?? s.bed };
+};
 
 /** Drops one-day times that are over, so the list never grows. */
 export function pruneOneDay(s: Settings, today: LocalDate): Settings {

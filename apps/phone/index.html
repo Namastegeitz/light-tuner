@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Light Tuner</title>
+<meta name="description" content="Warmer, dimmer evenings that follow your bedtime. Works offline and keeps everything on your phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#351029">
+<meta name="apple-mobile-web-app-title" content="Light Tuner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/added.css">
+</head>
+<body>
+<div id="app">
+<div class="wrap">
+<header class="top"><h1>Light Tuner</h1><nav><button data-open="why">Why it works</button><button data-open="set">Settings</button></nav></header>
+<main class="col1">
+<div class="dial">
+<svg viewBox="0 0 320 320"><circle cx="160" cy="160" r="142" fill="none" stroke="var(--plate)" stroke-width="34"/><g id="arcs"></g><circle class="hit" cx="160" cy="160" r="142"/><text x="160" y="53">noon</text><text x="160" y="279">midnight</text>
+<g id="knob" tabindex="0" role="slider" aria-label="Preview time of day" aria-valuemin="0" aria-valuemax="1439"><circle r="17" fill="#fff" stroke="#1d1206" stroke-width="4"/><circle r="5" fill="#1d1206"/></g></svg>
+<button id="sw" role="switch" aria-checked="true" aria-label="Light Tuner"><b>On</b><span>Tap to turn off</span></button>
+</div>
+<p class="clock"><span id="clock"></span><button id="back" hidden>Back to now</button></p>
+</main>
+<div class="col2">
+<div class="say" aria-live="polite"><h2 id="h"></h2><p id="p"></p></div>
+<div class="acts">
+<button data-open="sun" class="b1"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26M8 24a8 8 0 0 1 16 0M16 11V6M6.8 14.8 3.6 11.6M25.2 14.8l3.2-3.2"/></svg><span>Go outside<small id="sunNote">Morning light</small></span></button>
+<button data-open="eye" class="b2"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.5 16S7.5 7.5 16 7.5 29.5 16 29.5 16 24.5 24.5 16 24.5 2.5 16 2.5 16Z"/><circle cx="16" cy="16" r="4"/></svg><span>Rest my eyes<small>20 seconds</small></span></button>
+<button data-open="air" class="b3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12h16a4 4 0 1 0-4-4M3 18h22a4 4 0 1 1-4 4M3 24h10"/></svg><span>Breathe<small id="airNote">Slow sighs, 5 min</small></span></button>
+<button data-open="lamp" class="b4"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 19.5A12 12 0 0 1 12.500 5a11.500 11.500 0 1 0 14.500 14.500Z"/></svg><span>Night light<small>Fades to dark</small></span></button>
+</div>
+<button class="setup" data-open="phone">Tint my whole phone</button>
+<p class="note">This page colors itself. Apple and Android control the rest of your screen, so setup takes about a minute.</p>
+</div>
+</div>
+</div>
+
+<section class="panel" id="first" role="dialog" aria-modal="true" hidden aria-labelledby="firstH"><div>
+<p class="step" id="firstN"></p>
+<h2 class="ask" id="firstH" tabindex="-1"></h2>
+<input type="time" class="bigtime" id="firstT" aria-labelledby="firstH">
+<div class="pick" id="firstOs" hidden><button class="go" data-os="ios">iPhone</button><button class="go" data-os="and">Android</button></div>
+<p class="fine" id="firstF"></p>
+<div class="foot"><button class="go" id="firstGo">Next</button><button class="link" id="firstBack" hidden>Back</button></div>
+</div></section>
+
+<section class="panel" id="sun" role="dialog" aria-modal="true" hidden aria-labelledby="sunH"><div>
+<div class="bar"><h2 id="sunH">Go outside</h2><button data-close>Done</button></div>
+<div class="scene"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle id="sunDisc" cx="200" cy="270" r="66" fill="#fff8d6"/><path d="M0 232Q90 196 200 226T400 214V300H0Z" fill="#e58a00"/><path d="M0 262Q130 226 250 256T400 248V300H0Z" fill="#a85400"/></svg></div>
+<p class="big" id="sunT">10:00</p>
+<p class="cue" id="sunC" aria-live="polite">Pick your sky, then step out</p>
+<div class="chips" id="sunChips"><button data-m="10" aria-pressed="true">Sunny, 10 min</button><button data-m="20" aria-pressed="false">Cloudy, 20 min</button></div>
+<button class="go" id="sunGo">Start</button>
+<p class="fine">Face toward the sun, never straight at it. Light through a window is much weaker, so go out.</p>
+</div></section>
+
+<section class="panel" id="eye" role="dialog" aria-modal="true" hidden aria-labelledby="eyeH"><div>
+<div class="bar"><h2 id="eyeH">Rest my eyes</h2><button data-close>Done</button></div>
+<div class="scene"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="236" cy="122" r="27" fill="#ffd98a"/><path d="M0 168 70 112l44 38 58-66 62 72 48-38 118 60v122H0Z" fill="#3f78ad"/><path d="M0 196Q100 168 210 188T400 178V300H0Z" fill="#1d5a91"/><path d="M0 232Q150 204 400 226V300H0Z" fill="#0a335e"/><rect id="wide" x="200" y="0" width="0" height="300" fill="#fff" opacity=".16"/></svg></div>
+<p class="big" id="eyeT">20</p>
+<p class="cue" id="eyeC" aria-live="polite">Look at the farthest thing you can see</p>
+<button class="go" id="eyeGo">Start again</button>
+</div></section>
+
+<section class="panel" id="air" role="dialog" aria-modal="true" hidden aria-labelledby="airH"><div>
+<div class="bar"><h2 id="airH">Breathe</h2><button data-close>Done</button></div>
+<div class="scene"><div id="orb"></div></div>
+<p class="cue" id="airC" aria-live="polite">Two breaths in through the nose, one long breath out</p>
+<p class="fine left" id="airT">5:00</p>
+<div class="chips" id="airChips" aria-label="How long"><button data-m="1" aria-pressed="false">1 min</button><button data-m="3" aria-pressed="false">3 min</button><button data-m="5" aria-pressed="true">5 min</button></div>
+<div class="chips" id="airPace" aria-label="Pace"><button data-p="1" aria-pressed="true">Standard</button><button data-p="1.25" aria-pressed="false">Slower</button><button data-p="1.5" aria-pressed="false">Slowest</button></div>
+<button class="go" id="airGo">Start</button>
+<p class="fine">Stop if you feel dizzy. Ask a doctor first if you are pregnant or have a heart, lung, seizure or eye condition.</p>
+</div></section>
+
+<section class="panel" id="lamp" role="dialog" aria-modal="true" hidden aria-labelledby="lampH"><div id="glow"></div><div class="ctl">
+<div class="bar"><h2 id="lampH">Night light</h2><button data-close>Done</button></div>
+<p class="cue" id="lampC"></p>
+<div class="box"><div class="chips" id="lampCol" aria-label="Color"><button data-c="amber" aria-pressed="true">Amber to red</button><button data-c="red" aria-pressed="false">Red only</button></div>
+<div class="chips" id="lampChips" aria-label="How long"><button data-m="10" aria-pressed="false">10 min</button><button data-m="20" aria-pressed="true">20 min</button><button data-m="45" aria-pressed="false">45 min</button></div>
+<p class="fine">Turn your phone face up beside you. Buttons hide after a few seconds; tap to bring them back.</p></div>
+</div></section>
+
+<section class="panel" id="phone" role="dialog" aria-modal="true" hidden aria-labelledby="phoneH"><div>
+<div class="bar"><h2 id="phoneH">Tint my whole phone</h2><button data-close>Done</button></div>
+<div class="chips" id="os"><button data-os="ios" aria-pressed="true">iPhone</button><button data-os="and" aria-pressed="false">Android</button></div>
+<div id="guide"></div>
+<div id="linkBox" class="stack" hidden>
+<div class="chips"><button id="runOn">Turn on</button><button id="runOff">Turn off</button></div>
+<p class="fine left">These run your two shortcuts. Apple does not tell this page whether the tint is on, so there are two buttons and no switch.</p>
+<label class="field" for="iL">Let the circle on the main screen run them too, once your evening starts<input type="checkbox" id="iL"></label>
+</div>
+<button class="setup" id="wrong" aria-expanded="false" aria-controls="undo">My screen looks wrong</button>
+<div id="undo" class="stack" hidden></div>
+<div id="more" class="stack"></div>
+</div></section>
+
+<section class="panel" id="set" role="dialog" aria-modal="true" hidden aria-labelledby="setH"><div>
+<div class="bar"><h2 id="setH">Settings</h2><button data-close>Done</button></div>
+<div>
+<div id="bedTimes">
+<div class="chips" id="when" aria-label="These times are for"><button data-w="every" aria-pressed="true">Every day</button><button data-w="tonight" aria-pressed="false">Just tonight</button></div>
+<label class="field" for="iB"><span id="lB">I go to bed at</span><input type="time" id="iB"></label>
+<label class="field" for="iW"><span id="lW">I wake up at</span><input type="time" id="iW"></label>
+<button class="link" id="undoTonight" hidden>Use my everyday times tonight</button>
+</div>
+<label class="field" for="iM">Follow<select id="iM"><option value="bedtime">My bedtime</option><option value="sun">The sun only</option><option value="custom">My own times</option><option value="always">Always on</option></select></label>
+<div id="custom" hidden><label class="field" for="iS">Start warming at<input type="time" id="iS"></label><label class="field" for="iE">Back to true color at<input type="time" id="iE"></label></div>
+<div class="field wide"><label for="iC"><span>City or US ZIP for sun times<b id="oC"></b></span></label><input type="text" id="iC" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type a city or ZIP" aria-describedby="sunLine"><div id="found" class="found"></div><p class="fine left" id="sunLine"></p></div>
+<label class="field wide" for="iK"><span>Evening warmth<b id="oK"></b></span><input type="range" id="iK" min="-50" max="50" step="10"></label>
+<label class="field wide" for="iD"><span>Evening dimming on this page<b id="oD"></b></span><input type="range" id="iD" min="0" max="100" step="10"></label>
+<label class="field" for="iX"><span>Deep dimming<small>Goes below 20%. Harder to read.</small></span><input type="checkbox" id="iX"></label>
+<label class="field wide" for="iF"><span>Fades take<b id="oF"></b></span><input type="range" id="iF" min="0" max="8" step="1"></label>
+</div>
+<button class="setup" id="reset">Reset everything</button>
+<p class="fine">Saved on this phone only. Light Tuner is a comfort tool, not a medical device. See an eye doctor about any eye symptoms.</p>
+</div></section>
+
+<section class="panel" id="why" role="dialog" aria-modal="true" hidden aria-labelledby="whyH"><div>
+<div class="bar"><h2 id="whyH">Why it works</h2><button data-close>Done</button></div>
+<div id="studies" class="stack"></div>
+</div></section>
+<div id="tint"></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

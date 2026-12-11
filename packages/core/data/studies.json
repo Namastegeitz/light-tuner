@@ -49,7 +49,7 @@
     "weight": "moderate",
     "link": "https://pubmed.ncbi.nlm.nih.gov/36854795/",
     "checked": "corrected",
-    "note": "At phone-like and tablet-like brightness, the difference in time to fall asleep was not statistically significant. Only men aged 18 to 35 took part."
+    "note": "At the three dimmer settings, which cover phone and tablet brightness, the difference in time to fall asleep was not statistically significant. Only men aged 18 to 35 took part."
   },
   {
     "id": "chang-2015-ereaders",
@@ -205,7 +205,7 @@
     "weight": "early",
     "link": "https://link.springer.com/article/10.1038/s41598-021-02311-1",
     "checked": "confirmed",
-    "note": "There was no sham light, so a placebo effect cannot be ruled out. Ten people were also tested with no light and did not change. Phone screens do not give off 670 nm light at this strength."
+    "note": "There was no sham light, so a placebo effect cannot be ruled out. Ten people were also tested with no light and did not change."
   },
   {
     "id": "robinson-2026-850nm-lamp",
@@ -374,7 +374,7 @@
     "weight": "early",
     "link": "https://pubmed.ncbi.nlm.nih.gov/35963776/",
     "checked": "confirmed",
-    "note": "Only symptoms improved. Physical signs of dry eye did not change, and no comparison group is described in the abstract."
+    "note": "Only symptoms improved. Physical signs of dry eye did not change."
   },
   {
     "id": "johnson-2023-20-20-20-rule",

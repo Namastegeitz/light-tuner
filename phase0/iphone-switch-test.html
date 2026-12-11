@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iPhone switch test</title>
+<style>body{margin:0;padding:24px;font:17px/1.5 system-ui,sans-serif;background:#351029;color:#fff1e6}button{display:block;width:100%;min-height:72px;margin:12px 0;border:0;border-radius:24px;font:700 22px system-ui;background:#742d17;color:#fff}table{width:100%;border-collapse:collapse;margin-top:16px}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid #ffdcc866}a{color:inherit}</style></head>
+<body><h1>iPhone switch test</h1>
+<p>Build the two shortcuts first (see iphone-steps.md). Then tap a button. This page times each trip.</p>
+<button data-run="On">Turn on</button><button data-run="Off">Turn off</button>
+<table><thead><tr><th>Tapped</th><th>Came back after</th><th>How</th></tr></thead><tbody id="log"></tbody></table>
+<p><button id="clear" style="min-height:48px;font-size:17px;background:#4b3478">Clear results</button></p>
+<script>
+const KEY='lt-switch-test',read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{rows:[]}}catch{return{rows:[]}}},write=s=>localStorage.setItem(KEY,JSON.stringify(s));
+const draw=()=>{document.querySelector('#log').innerHTML=read().rows.map(r=>`<tr><td>${r.name}</td><td>${(r.ms/1000).toFixed(1)} s</td><td>${r.how}</td></tr>`).join('')};
+const finish=how=>{const s=read();if(!s.open)return;s.rows.unshift({name:s.open.name,ms:Date.now()-s.open.t,how});delete s.open;write(s);draw()};
+for(const b of document.querySelectorAll('[data-run]'))b.onclick=()=>{const name=b.dataset.run,s=read();s.open={name,t:Date.now()};write(s);
+  const back=k=>encodeURIComponent(location.href.split('#')[0]+'#'+k);
+  location.href=`shortcuts://x-callback-url/run-shortcut?name=${encodeURIComponent('Light Tuner '+name)}&x-success=${back('done')}&x-cancel=${back('cancelled')}&x-error=${back('error')}`};
+const landed=()=>{const k=location.hash.slice(1);if(['done','cancelled','error'].includes(k)){history.replaceState(null,'',location.pathname);finish('Shortcuts reported: '+k)}};
+addEventListener('hashchange',landed);landed();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>finish('You came back by hand'),700)});
+document.querySelector('#clear').onclick=()=>{localStorage.removeItem(KEY);draw()};draw();
+</script></body></html>

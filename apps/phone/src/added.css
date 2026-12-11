@@ -1,0 +1,52 @@
+/* Added to the reference screen. Evening button colours are a little darker than the reference, because
+   white labels on the originals fell below 4.5 to 1 once the warm or red tint was applied. */
+[data-phase=late]{--b4:#a00f19}
+[data-phase=wind]{--b1:#6b4300;--b4:#720b13;--disc:#742d17}
+[data-phase=night]{--b1:#352100;--b2:#33225a;--b3:#371d29;--b4:#370609;--disc:#370a07}
+.b1{background:var(--b1);color:var(--t1)}.b2{background:var(--b2);color:var(--t2)}.b3{background:var(--b3);color:var(--t3)}.b4{background:var(--b4);color:var(--t4)}
+[data-phase=night] .acts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+
+/* 1rem is 17px, and grows with the phone's larger-text setting. */
+:root{font-size:106.25%}
+@supports (font:-apple-system-body) and (-webkit-touch-callout:none){html{font:-apple-system-body}}
+
+.stack,#lamp .box{display:grid;gap:14px}
+.fine.left{text-align:left}
+#airT{font-size:1.06rem;font-weight:700;text-align:center}
+.link{min-height:44px;padding:0 8px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+.step{font-weight:700;text-align:center;margin-top:18vh}
+.ask{font-size:1.9rem;line-height:1.15;text-align:center;text-wrap:balance;outline:none}
+.bigtime{align-self:center;min-height:84px;padding:0 20px;border-radius:24px;border:3px solid var(--line);background:transparent;font-size:2.4rem;font-weight:800;text-align:center}
+.pick{display:grid;gap:14px}.foot{margin-top:auto;display:grid;gap:6px}
+
+.field small{display:block;font-size:.88rem;font-weight:500}
+.field input[type=checkbox]{width:30px;height:30px;accent-color:#b3121d}
+.field input[type=text]{min-height:48px;width:100%;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:transparent}
+.field input[type=text]::placeholder{color:inherit;opacity:.85}
+.found{display:grid;gap:6px}.found button{min-height:48px;padding:0 14px;border-radius:12px;background:var(--plate);text-align:left;font-weight:600}
+.chips button{padding:6px 4px;line-height:1.15}
+
+/* Little pictures of how each phone screen should look */
+.pic{border-radius:16px;padding:10px 14px 4px;background:#fff;color:#1d1206;max-width:300px}
+[data-phase=wind] .pic,[data-phase=night] .pic{background:#140205;color:#fff1e6;box-shadow:inset 0 0 0 2px var(--line)}
+.pic-title{font-weight:700;font-size:.88rem;text-align:center;padding-bottom:6px}
+.pic-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px;border-top:1.5px solid rgba(128,90,80,.45);font-size:.92rem}
+.pic-row i{flex:none;font-style:normal}.pic-row .val{font-weight:600;text-align:right}
+.is-on,.is-off{width:46px;height:28px;border-radius:14px;position:relative;background:#1f7a36}.is-off{background:#77706c}
+.is-on::after,.is-off::after{content:"";position:absolute;top:3px;left:21px;width:22px;height:22px;border-radius:50%;background:#fff}.is-off::after{left:3px}
+.is-tick::after{content:"✓";font-weight:800;font-size:1.2rem}.is-plain::after{content:"›";font-weight:700;opacity:.8}
+.is-full{width:110px;height:8px;border-radius:4px;background:currentColor;position:relative}
+.is-full::after{content:"";position:absolute;right:-2px;top:-8px;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #1d1206}
+.is-red{width:46px;height:28px;border-radius:8px;background:#d3121d}
+
+details{border-bottom:2px solid var(--line)}
+summary{min-height:52px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}
+summary::after{content:"+";margin-left:auto;font-size:1.5rem}details[open] summary::after{content:"–"}
+details .study:last-child{border:0}
+
+/* Shorter phones: the reference needs 797 px, so trim the space around things and keep the ring full size. */
+@media(max-height:796px) and (max-width:699px){
+#app{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.col2{gap:8px}.acts{gap:8px}.acts button{padding:8px 14px;min-height:70px}.setup{min-height:50px}
+}

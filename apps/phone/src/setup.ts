@@ -1,0 +1,117 @@
+/** "Tint my whole phone": step-by-step guides with pictures, the undo list, and the extras below them. */
+import { planAt } from '@light-tuner/core';
+import { calendarFile } from './calendar.ts';
+import { $, $$, el, press } from './dom.ts';
+import { GUIDES, SHORTCUTS, UNDO, type Guide, type Step } from './guides.ts';
+import { whenOpened } from './panels.ts';
+import { draw, say } from './screen.ts';
+import { live, now, S, save, zone, type Phone } from './state.ts';
+
+interface InstallEvent extends Event { prompt(): Promise<void> }
+let installer: InstallEvent | null = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+
+/** Splits "from {wind} to {wake}" so each time is a live element that follows the settings. */
+const withTimes = (text: string): (Node | string)[] =>
+  text.split(/(\{\w+\})/).filter(Boolean).map((t) => (t.startsWith('{') ? el('b', { 'data-time': t.slice(1, -1) }) : t));
+
+const SPOKEN: Record<string, string> = { on: 'on', off: 'off', tick: 'chosen', plain: '', full: 'all the way up', red: 'red' };
+
+function picture(step: Step): HTMLElement {
+  const label = step.rows
+    .map(([name, shows]) => (shows.startsWith('=') ? `${name}: ${shows.slice(1)}` : `${name} ${SPOKEN[shows]}`.trim()))
+    .join(', ').replace(/\{\w+\}/g, 'your time');
+  return el('div', { class: 'pic', role: 'img', 'aria-label': `It should look like this. ${step.title}: ${label}` },
+    el('div', { class: 'pic-title' }, step.title),
+    ...step.rows.map(([name, shows]) => el('div', { class: 'pic-row' }, el('span', {}, name),
+      shows.startsWith('=') ? el('span', { class: 'val' }, ...withTimes(shows.slice(1))) : el('i', { class: `is-${shows}` }))));
+}
+
+const list = (steps: Step[]) => el('ol', { class: 'steps' },
+  ...steps.map((s) => el('li', {}, el('div', { class: 'stack' }, el('span', {}, ...withTimes(s.text)), picture(s)))));
+
+const guide = (g: Guide) => el('div', { class: 'stack' },
+  el('h3', { class: 'sub' }, g.heading),
+  g.intro ? el('p', {}, g.intro) : null,
+  list(g.steps),
+  g.tip ? el('p', { class: 'fix' }, el('b', {}, g.tip[0]), ` ${g.tip[1]}`) : null);
+
+function reminder(): HTMLElement {
+  const button = el('button', { class: 'setup', type: 'button' }, 'Add a nightly reminder to my calendar');
+  button.onclick = () => {
+    const p = planAt(now(), live(), zone());
+    const file = calendarFile(new Date(p.wakeAt.getTime() + p.wind * 60000), zone(), now());
+    const url = URL.createObjectURL(new Blob([file], { type: 'text/calendar' }));
+    el('a', { href: url, download: 'light-tuner-wind-down.ics' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
+  return el('div', { class: 'stack' }, el('h3', { class: 'sub' }, 'Remind me to wind down'),
+    el('p', {}, 'This page cannot remind you once it is closed, but your calendar can. The reminder repeats every day at ', el('b', { 'data-time': 'wind' }),
+      '. If your bedtime moves, delete it and add a new one. For eye breaks, use your phone’s own timer.'),
+    button);
+}
+
+function homeScreen(os: Phone): HTMLElement {
+  const box = el('div', { class: 'stack' }, el('h3', { class: 'sub' }, 'Keep Light Tuner on your home screen'));
+  if (installer) {
+    const b = el('button', { class: 'setup', type: 'button' }, 'Add to my home screen');
+    b.onclick = () => { void installer?.prompt(); installer = null; };
+    box.append(b);
+  } else {
+    box.append(list(os === 'ios' ? [
+      { text: 'In Safari, tap the Share button, the square with an arrow.', title: 'Safari', rows: [['Share', 'plain']] },
+      { text: 'Scroll down and tap Add to Home Screen, then Add.', title: 'Share', rows: [['Add to Home Screen', 'tick']] },
+    ] : [
+      { text: 'In Chrome, tap the three dots at the top right.', title: 'Chrome', rows: [['Menu', 'plain']] },
+      { text: 'Tap Add to Home screen, then Install.', title: 'Menu', rows: [['Add to Home screen', 'tick']] },
+    ]));
+  }
+  box.append(el('p', { class: 'fine left' }, 'After the first visit it opens without internet.'));
+  return box;
+}
+
+export function renderSetup(): void {
+  const os = S.os;
+  press($('#os'), $(`#os [data-os=${os}]`));
+  $('#guide').replaceChildren(...GUIDES[os].map(guide), ...(os === 'ios' ? [guide(SHORTCUTS)] : []));
+  $('#linkBox').hidden = os !== 'ios';
+  $<HTMLInputElement>('#iL').checked = S.linked;
+  $('#undo').replaceChildren(el('h3', { class: 'sub' }, 'Put my screen back'), el('p', {}, 'Work down the list and stop when your screen looks right.'), list(UNDO[os]));
+  $('#more').replaceChildren(reminder(), ...(standalone() ? [] : [homeScreen(os)]));
+  draw();
+}
+
+/** Opens Apple's Shortcuts app, which runs the shortcut and comes back here. */
+export function shortcutLink(which: 'On' | 'Off', page: string, fromHomeScreen: boolean): string {
+  let url = `shortcuts://x-callback-url/run-shortcut?name=${encodeURIComponent(`Light Tuner ${which}`)}`;
+  // From the home screen, a return link would open Safari instead of this app, so the user taps back instead.
+  if (!fromHomeScreen) for (const k of ['success', 'cancel', 'error']) url += `&x-${k}=${encodeURIComponent(`${page}#shortcut-${k}`)}`;
+  return url;
+}
+export const runShortcut = (which: 'On' | 'Off'): void => { location.href = shortcutLink(which, location.href.split(/[?#]/)[0]!, standalone()); };
+
+/** Reads how the shortcut went when Apple sends the user back. */
+function landed(): void {
+  const how = /^#shortcut-(success|cancel|error)/.exec(location.hash)?.[1];
+  if (!how) return;
+  history.replaceState(null, '', location.pathname);
+  if (how === 'error') say('The shortcut did not run. Check both names in “Tint my whole phone”.');
+  if (how === 'cancel') say('The shortcut was stopped, so your screen did not change.');
+}
+
+export function wireSetup(): void {
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installer = e as InstallEvent; });
+  whenOpened('phone', () => { $('#undo').hidden = true; $('#wrong').setAttribute('aria-expanded', 'false'); renderSetup(); });
+  for (const b of $$('#os button')) b.onclick = () => { S.os = b.dataset['os'] as Phone; save(); renderSetup(); };
+  $('#wrong').onclick = () => {
+    const show = $('#undo').hidden;
+    $('#undo').hidden = !show;
+    $('#wrong').setAttribute('aria-expanded', String(show));
+    if (show) $('#undo').scrollIntoView({ block: 'start' });
+  };
+  $('#runOn').onclick = () => runShortcut('On');
+  $('#runOff').onclick = () => runShortcut('Off');
+  $<HTMLInputElement>('#iL').onchange = (e) => { S.linked = (e.target as HTMLInputElement).checked; save(); };
+  addEventListener('hashchange', landed);
+  landed();
+}
