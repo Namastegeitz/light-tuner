@@ -74,6 +74,7 @@ test('the phone panel shows and changes the phone’s own options', async ({ pag
   expect(await calls(page, 'setOption')).toEqual([['remindWind', true], ['phoneColors', true]]);
   await page.getByRole('button', { name: 'Open Night Light settings' }).click();
   await page.getByRole('button', { name: 'Add a Quick Settings button' }).click();
+  await page.locator('#wrong').click();
   await page.getByRole('button', { name: 'Turn the tint off now' }).click();
   for (const c of ['openNightLight', 'addTile']) expect(await calls(page, c), c).toHaveLength(1);
   expect(await calls(page, 'setOn')).toEqual([[false]]);
