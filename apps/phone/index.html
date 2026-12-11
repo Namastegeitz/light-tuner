@@ -47,6 +47,7 @@
 <h2 class="ask" id="firstH" tabindex="-1"></h2>
 <input type="time" class="bigtime" id="firstT" aria-labelledby="firstH">
 <div class="pick" id="firstOs" hidden><button class="go" data-os="ios">iPhone</button><button class="go" data-os="and">Android</button></div>
+<div class="pick" id="firstAllow" hidden><button class="go" id="allowYes">Open that page</button><button class="link" id="allowLater">Not now</button></div>
 <p class="fine" id="firstF"></p>
 <div class="foot"><button class="go" id="firstGo">Next</button><button class="link" id="firstBack" hidden>Back</button></div>
 </div></section>
@@ -85,6 +86,7 @@
 <p class="cue" id="lampC"></p>
 <div class="box"><div class="chips" id="lampCol" aria-label="Color"><button data-c="amber" aria-pressed="true">Amber to red</button><button data-c="red" aria-pressed="false">Red only</button></div>
 <div class="chips" id="lampChips" aria-label="How long"><button data-m="10" aria-pressed="false">10 min</button><button data-m="20" aria-pressed="true">20 min</button><button data-m="45" aria-pressed="false">45 min</button></div>
+<label class="field" for="lampTorch" hidden><span>Reading light<small>Flashlight at its lowest. Point it at a wall, not at your eyes.</small></span><input type="checkbox" id="lampTorch"></label>
 <p class="fine">Turn your phone face up beside you. Buttons hide after a few seconds; tap to bring them back.</p></div>
 </div></section>
 
@@ -115,7 +117,7 @@
 <div id="custom" hidden><label class="field" for="iS">Start warming at<input type="time" id="iS"></label><label class="field" for="iE">Back to true color at<input type="time" id="iE"></label></div>
 <div class="field wide"><label for="iC"><span>City or US ZIP for sun times<b id="oC"></b></span></label><input type="text" id="iC" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type a city or ZIP" aria-describedby="sunLine"><div id="found" class="found"></div><p class="fine left" id="sunLine"></p></div>
 <label class="field wide" for="iK"><span>Evening warmth<b id="oK"></b></span><input type="range" id="iK" min="-50" max="50" step="10"></label>
-<label class="field wide" for="iD"><span>Evening dimming on this page<b id="oD"></b></span><input type="range" id="iD" min="0" max="100" step="10"></label>
+<label class="field wide" for="iD"><span><span id="dimLabel">Evening dimming on this page</span><b id="oD"></b></span><input type="range" id="iD" min="0" max="100" step="10"></label>
 <label class="field" for="iX"><span>Deep dimming<small>Goes below 20%. Harder to read.</small></span><input type="checkbox" id="iX"></label>
 <label class="field wide" for="iF"><span>Fades take<b id="oF"></b></span><input type="range" id="iF" min="0" max="8" step="1"></label>
 </div>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="plum">#351029</color>
+    <color name="cream">#FFF1E6</color>
+    <color name="ember">#742D17</color>
+    <style name="Theme.LightTuner" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/plum</item>
+        <item name="android:colorAccent">@color/ember</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

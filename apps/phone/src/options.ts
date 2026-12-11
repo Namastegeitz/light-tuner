@@ -1,6 +1,7 @@
 /** The Settings panel and the three first-run questions. */
 import { CITIES, clearTonight, placeForZip, planAt, searchCities, setTonight, tonight, type Mode, type Place } from '@light-tuner/core';
 import { $, $$, el, press } from './dom.ts';
+import { phone } from './native.ts';
 import { whenOpened } from './panels.ts';
 import { draw, setPreview } from './screen.ts';
 import { freshState, live, now, S, save, T, Tat, zone, type Phone } from './state.ts';
@@ -20,6 +21,7 @@ export function renderSettings(): void {
   const set = (q: string, v: string) => { const e = input(q); if (document.activeElement !== e && e.value !== v) e.value = v; };
   set('#iW', toField(shown.wake));
   set('#iB', toField(shown.bed));
+  $('#dimLabel').textContent = phone ? 'Evening dimming' : 'Evening dimming on this page';
   $('#lB').textContent = justTonight ? 'Tonight I go to bed at' : 'I go to bed at';
   $('#lW').textContent = justTonight ? 'Then I wake up at' : 'I wake up at';
   press($('#when'), $(`#when [data-w=${justTonight ? 'tonight' : 'every'}]`));
@@ -100,10 +102,11 @@ export function firstRun(): void {
   const ask = () => {
     const isTime = step < 2;
     $('#firstN').textContent = `${step + 1} of 3`;
-    $('#firstH').textContent = ['When do you wake up?', 'When do you go to bed?', 'Which phone is this?'][step]!;
-    $('#firstF').textContent = ['Your usual time is fine. If it varies, you can change any single night later.', 'Wind-down starts 3 hours before this.', 'Each phone is set up a little differently.'][step]!;
+    $('#firstH').textContent = ['When do you wake up?', 'When do you go to bed?', phone ? 'Tint your whole phone?' : 'Which phone is this?'][step]!;
+    $('#firstF').textContent = ['Your usual time is fine. If it varies, you can change any single night later.', 'Wind-down starts 3 hours before this.', phone ? 'Your phone opens a settings page. Switch on Light Tuner there, then come back.' : 'Each phone is set up a little differently.'][step]!;
     $('#firstT').hidden = $('#firstGo').hidden = !isTime;
-    $('#firstOs').hidden = isTime;
+    $('#firstOs').hidden = isTime || phone !== null;
+    $('#firstAllow').hidden = isTime || phone === null;
     $('#firstBack').hidden = step === 0;
     if (isTime) input('#firstT').value = toField(step === 0 ? S.settings.wake : S.settings.bed);
     $('#firstH').focus({ preventScroll: true });
@@ -111,10 +114,13 @@ export function firstRun(): void {
   const keep = () => { const m = fromField(input('#firstT').value); if (m !== null && step < 2) S.settings[step === 0 ? 'wake' : 'bed'] = m; };
   $('#firstGo').onclick = () => { keep(); step++; ask(); };
   $('#firstBack').onclick = () => { keep(); step--; ask(); };
-  for (const b of $$('#firstOs button')) b.onclick = () => {
-    S.os = b.dataset['os'] as Phone; S.ready = true; S.on = true; save();
+  const finish = () => {
+    S.ready = true; S.on = true; save();
     panel.hidden = true; $('#app').inert = false; draw(); $('#sw').focus({ preventScroll: true });
   };
+  for (const b of $$('#firstOs button')) b.onclick = () => { S.os = b.dataset['os'] as Phone; finish(); };
+  $('#allowYes').onclick = () => { S.os = 'and'; finish(); phone?.setOn(true); };
+  $('#allowLater').onclick = () => { S.os = 'and'; finish(); };
   panel.hidden = false;
   $('#app').inert = true;
   ask();

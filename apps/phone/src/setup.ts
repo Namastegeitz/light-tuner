@@ -3,6 +3,7 @@ import { planAt } from '@light-tuner/core';
 import { calendarFile } from './calendar.ts';
 import { $, $$, el, press } from './dom.ts';
 import { GUIDES, SHORTCUTS, UNDO, type Guide, type Step } from './guides.ts';
+import { phone, phoneState, type PhoneState } from './native.ts';
 import { whenOpened } from './panels.ts';
 import { draw, say } from './screen.ts';
 import { live, now, S, save, zone, type Phone } from './state.ts';
@@ -70,7 +71,39 @@ function homeScreen(os: Phone): HTMLElement {
   return box;
 }
 
+/** A labelled on/off box that shows what the phone has saved. */
+function option(name: keyof PhoneState, title: string, about: string, on: boolean): HTMLElement {
+  const box = el('input', { type: 'checkbox', id: `opt-${name}` }) as HTMLInputElement;
+  box.checked = on;
+  box.onchange = () => phone?.setOption(name, box.checked);
+  return el('label', { class: 'field', for: box.id }, el('span', {}, title, el('small', {}, about)), box);
+}
+const action = (label: string, run: () => void): HTMLElement => { const b = el('button', { class: 'setup', type: 'button' }, label); b.onclick = run; return b; };
+
+/** In the Android app this panel holds the phone's own controls, because the app can tint the screen itself. */
+function renderPhone(s: PhoneState): void {
+  $('#os').hidden = $('#linkBox').hidden = true;
+  $('#more').replaceChildren();
+  $('#guide').replaceChildren(
+    s.allowed
+      ? el('p', { class: 'fix' }, el('b', {}, s.on ? 'Your whole phone is tinted.' : 'Ready.'), s.on ? ' It follows your day by itself.' : ' Tap the circle on the main screen to start.')
+      : el('div', { class: 'stack' }, el('p', { class: 'fix' }, el('b', {}, 'One step left.'), ' Your phone opens a settings page. Switch on Light Tuner there, then come back.'), action('Open that page', () => phone?.setOn(true))),
+    el('div', {},
+      option('warmer', 'Warmer, but text is harder to read', 'Off keeps text clear.', s.warmer),
+      option('phoneColors', 'Let my phone’s Night Light do the color', 'The warmest look with clear text. Light Tuner then only dims.', s.phoneColors),
+      option('remindWind', 'Remind me to wind down', 'One quiet notification, 3 hours before bed.', s.remindWind),
+      option('remindBreak', 'Remind me to rest my eyes', 'Every 20 minutes of screen time, while the tint is on.', s.remindBreak)),
+    ...(s.phoneColors ? [guide(GUIDES.and[1]!), action('Open Night Light settings', () => phone?.openNightLight())] : []),
+    ...(!s.notes && (s.remindWind || s.remindBreak) ? [el('p', { class: 'fix' }, el('b', {}, 'Notifications are off.'), ' Reminders cannot show until you allow them in your phone’s settings for Light Tuner.')] : []),
+    ...(s.canAddTile ? [action('Add a Quick Settings button', () => phone?.addTile())] : []),
+    el('p', { class: 'fine left' }, 'Taking a screenshot, or a password app ignores your taps? Open the notification and choose Pause 1 minute.'),
+  );
+  $('#undo').replaceChildren(el('h3', { class: 'sub' }, 'Put my screen back'), action('Turn the tint off now', () => phone?.setOn(false)), el('p', {}, 'Still not right? Work down this list.'), list(UNDO.and));
+}
+
 export function renderSetup(): void {
+  const device = phoneState();
+  if (device) { renderPhone(device); draw(); return; }
   const os = S.os;
   press($('#os'), $(`#os [data-os=${os}]`));
   $('#guide').replaceChildren(...GUIDES[os].map(guide), ...(os === 'ios' ? [guide(SHORTCUTS)] : []));

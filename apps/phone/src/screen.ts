@@ -1,14 +1,23 @@
 /** The main screen: the ring, the switch and the two lines of text. */
-import { addDays, bodyClockScore, brightnessToMultiplier, curveAt, DAY, filterGains, instantAt, localTime, mod, planAt, type Phase, type Plan } from '@light-tuner/core';
+import { addDays, bodyClockScore, brightnessToMultiplier, curveAt, DAY, dimLayer, filterGains, instantAt, localTime, mod, planAt, readableLayer, type Phase, type Plan } from '@light-tuner/core';
 import { $, $$ } from './dom.ts';
-import { live, now, S, T, Tat, zone } from './state.ts';
+import { phone, phoneState } from './native.ts';
+import { isOn, live, now, S, T, Tat, zone } from './state.ts';
 
 const root = document.documentElement;
 /** Minutes after midnight being previewed, or null for now. */
 let preview: number | null = null;
 let notice = '';
 export const previewing = (): boolean => preview !== null;
-export const setPreview = (m: number | null): void => { preview = m; notice = ''; draw(); };
+let previewEnds = 0;
+export const setPreview = (m: number | null): void => {
+  preview = m; notice = ''; draw();
+  clearTimeout(previewEnds);
+  if (!phone) return;
+  // The whole phone is previewing, so it goes back to now by itself after a minute.
+  phone.preview(m === null ? 0 : shownInstant().getTime());
+  if (m !== null) previewEnds = window.setTimeout(() => setPreview(null), 60_000);
+};
 /** Shows one short message in place of the usual sentence, until the next tap. */
 export const say = (text: string): void => { notice = text; draw(); };
 
@@ -50,18 +59,21 @@ function words(phase: Phase, p: Plan | null, x: number, at: Date, cut: number): 
       if (x < p.easeStart) return [`True color until ${when(p.late ?? p.easeStart)}`, 'Then the light warms up slowly.'];
     // falls through: already easing toward wind-down
     case 'late': return ['The light is warming up', `Wind-down starts at ${when(p.wind)}.${less}`];
-    case 'wind': return ['Winding down', `Red light takes over at ${when(p.bed)}.${less}`];
-    case 'night': return ['Red light until morning', `True color is back at ${when(p.end)}.${less}`];
+    // A see-through layer cannot make red-only light, so the Android app does not promise it.
+    case 'wind': return ['Winding down', `${phone ? 'The deepest tint starts' : 'Red light takes over'} at ${when(p.bed)}.${less}`];
+    case 'night': return [phone ? 'Dim and warm until morning' : 'Red light until morning', `True color is back at ${when(p.end)}.${less}`];
   }
 }
 
 const text = (q: string, v: string): void => { const e = $(q); if (e.textContent !== v) e.textContent = v; };
 
 export function draw(): void {
-  const at = shownInstant(), s = live(), z = zone(), on = S.on;
+  const at = shownInstant(), s = live(), z = zone(), on = isOn(), device = phoneState();
   const c = curveAt(at, s, z), always = s.mode === 'always', p = planAt(at, s, z), x = (at.getTime() - p.wakeAt.getTime()) / 60000;
   const colour = filterGains(c.warmKelvin, c.red), m = brightnessToMultiplier(c.brightness);
-  const tint = on ? colour.map((v) => v * m) : [1, 1, 1];
+  // In the Android app the phone's own layer tints this page too, so the page adds nothing.
+  const layer = device && (device.phoneColors ? dimLayer(c.brightness) : readableLayer(colour, m, 0.8, device.warmer ? 3 : 7));
+  const tint = on && !device ? colour.map((v) => v * m) : [1, 1, 1];
   root.dataset['phase'] = c.phase; // also when off, so the page never turns bright at night
   $('#app').classList.toggle('off', !on);
   // The night light mixes its own colour, so the page tint steps aside for it.
@@ -71,6 +83,8 @@ export function draw(): void {
   const bg = getComputedStyle(root).getPropertyValue('--bg').trim();
   const rgb = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16) / 255);
   $<HTMLMetaElement>('meta[name=theme-color]').content = $('#lamp').hidden ? css(rgb.map((v, i) => v * tint[i]!)) : '#000';
+
+  phone?.theme(...($('#lamp').hidden ? rgb.map((v) => Math.round(v * 255)) : [0, 0, 0]) as [number, number, number]);
 
   ring(always ? null : p, x);
   const minute = localTime(at, z).minutes, knob = $('#knob');
@@ -83,10 +97,10 @@ export function draw(): void {
   text('#clock', preview === null ? `Now ${T(Math.floor(minute))}. Drag the ring to look ahead.` : `Preview ${T(minute)}`);
   $('#back').hidden = preview === null;
 
-  const cut = Math.round((100 - bodyClockScore(colour)) / 5) * 5;
+  const cut = Math.round((100 - bodyClockScore(layer ? layer.white : colour)) / 5) * 5;
   const [head, line] = on ? words(c.phase, always ? null : p, x, at, cut) : ['Light Tuner is off', 'You are seeing true color. Tap the circle to follow your day again.'];
   text('#h', head);
-  text('#p', notice || line);
+  text('#p', notice || (device?.paused ? 'Paused for a minute. The tint comes back by itself.' : line));
 
   const t = localTime(now(), z);
   text('#sunNote', S.sunDay === `${t.year}-${t.month}-${t.day}` ? 'Done today' : 'Morning light');

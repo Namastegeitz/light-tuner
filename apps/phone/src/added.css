@@ -4,7 +4,10 @@
 [data-phase=wind]{--b1:#6b4300;--b4:#720b13;--disc:#742d17}
 [data-phase=night]{--b1:#352100;--b2:#33225a;--b3:#371d29;--b4:#370609;--disc:#370a07}
 .b1{background:var(--b1);color:var(--t1)}.b2{background:var(--b2);color:var(--t2)}.b3{background:var(--b3);color:var(--t3)}.b4{background:var(--b4);color:var(--t4)}
-[data-phase=night] .acts button{box-shadow:inset 0 0 0 1.5px var(--line)}
+/* In the Android app a see-through layer sits on top and adds haze, so the evening screen starts from almost black. */
+[data-app][data-phase=wind]{--bg:#17050f;--b1:#241600;--b2:#1b1230;--b3:#25131c;--b4:#2c050a;--disc:#2e0f08}
+[data-app][data-phase=night]{--bg:#0b0202;--b1:#1c1100;--b2:#160e28;--b3:#1a0d13;--b4:#210308;--disc:#200506}
+[data-app][data-phase=wind] .acts button,[data-app][data-phase=wind] .disc,[data-app][data-phase=night] .disc,[data-phase=night] .acts button{box-shadow:inset 0 0 0 1.5px var(--line)}
 
 /* 1rem is 17px, and grows with the phone's larger-text setting. */
 :root{font-size:106.25%}

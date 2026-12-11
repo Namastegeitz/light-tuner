@@ -1,13 +1,16 @@
 import { curveAt } from '@light-tuner/core';
-import { $ } from './dom.ts';
+import { $, $$ } from './dom.ts';
+import { listen, phone } from './native.ts';
 import { firstRun, wireSettings } from './options.ts';
-import { wirePanels } from './panels.ts';
+import { close, wirePanels } from './panels.ts';
 import { wireScience } from './science.ts';
 import { draw, say, wireRing } from './screen.ts';
-import { runShortcut, wireSetup } from './setup.ts';
-import { live, now, S, save, zone } from './state.ts';
+import { renderSetup, runShortcut, wireSetup } from './setup.ts';
+import { isOn, live, now, S, save, zone } from './state.ts';
 
 $('#sw').onclick = () => {
+  // The phone answers through `listen` below once the layer has really appeared or gone.
+  if (phone) { say(''); phone.setOn(!isOn()); return; }
   S.on = !S.on;
   save();
   say('');
@@ -21,8 +24,14 @@ wireSetup();
 wireSettings();
 wireScience();
 firstRun();
+if (phone) $('.note').textContent = 'This tints your whole phone. You can also switch it from Quick Settings or the notification.';
+listen(() => { draw(); if (!$('#phone').hidden) renderSetup(); }, () => {
+  if (!$('#first').hidden || $$('.panel').every((p) => p.hidden)) return false;
+  close();
+  return true;
+});
 draw();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
 addEventListener('pageshow', draw);
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (!phone && 'serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register('./sw.js').catch(() => {});
