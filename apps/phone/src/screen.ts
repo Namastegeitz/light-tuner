@@ -1,7 +1,7 @@
 /** The main screen: the ring, the switch and the two lines of text. */
 import { addDays, bodyClockScore, brightnessToMultiplier, curveAt, DAY, dimLayer, filterGains, instantAt, localTime, mod, planAt, readableLayer, type Phase, type Plan } from '@light-tuner/core';
 import { $, $$ } from './dom.ts';
-import { phone, phoneState } from './native.ts';
+import { apple, phone, phoneState } from './native.ts';
 import { isOn, live, now, S, T, Tat, zone } from './state.ts';
 
 const root = document.documentElement;
@@ -84,7 +84,9 @@ export function draw(): void {
   const rgb = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16) / 255);
   $<HTMLMetaElement>('meta[name=theme-color]').content = $('#lamp').hidden ? css(rgb.map((v, i) => v * tint[i]!)) : '#000';
 
-  phone?.theme(...($('#lamp').hidden ? rgb.map((v) => Math.round(v * 255)) : [0, 0, 0]) as [number, number, number]);
+  const sky = ($('#lamp').hidden ? rgb.map((v) => Math.round(v * 255)) : [0, 0, 0]) as [number, number, number];
+  phone?.theme(...sky);
+  apple?.post({ theme: sky });
 
   ring(always ? null : p, x);
   const minute = localTime(at, z).minutes, knob = $('#knob');

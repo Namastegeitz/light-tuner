@@ -3,7 +3,7 @@ import { planAt } from '@light-tuner/core';
 import { calendarFile } from './calendar.ts';
 import { $, $$, el, press } from './dom.ts';
 import { GUIDES, SHORTCUTS, UNDO, type Guide, type Step } from './guides.ts';
-import { phone, phoneState, type PhoneState } from './native.ts';
+import { apple, phone, phoneState, type PhoneState } from './native.ts';
 import { whenOpened } from './panels.ts';
 import { draw, say } from './screen.ts';
 import { live, now, S, save, zone, type Phone } from './state.ts';
@@ -38,6 +38,13 @@ const guide = (g: Guide) => el('div', { class: 'stack' },
   g.tip ? el('p', { class: 'fix' }, el('b', {}, g.tip[0]), ` ${g.tip[1]}`) : null);
 
 function reminder(): HTMLElement {
+  if (apple) {
+    const box = el('input', { type: 'checkbox', id: 'remindIos' }) as HTMLInputElement;
+    box.checked = apple.reminders;
+    box.onchange = () => apple?.post({ reminders: box.checked });
+    return el('div', { class: 'stack' }, el('h3', { class: 'sub' }, 'Remind me to wind down'),
+      el('label', { class: 'field', for: box.id }, el('span', {}, 'A quiet notification each evening', el('small', {}, 'It follows your bedtime, including one-night changes.')), box));
+  }
   const button = el('button', { class: 'setup', type: 'button' }, 'Add a nightly reminder to my calendar');
   button.onclick = () => {
     const p = planAt(now(), live(), zone());
@@ -101,16 +108,24 @@ function renderPhone(s: PhoneState): void {
   $('#undo').replaceChildren(el('h3', { class: 'sub' }, 'Put my screen back'), action('Turn the tint off now', () => phone?.setOn(false)), el('p', {}, 'Still not right? Work down this list.'), list(UNDO.and));
 }
 
+/** What only the iPhone app adds: widgets, a Control Center button and Siri. */
+const appleExtras = (): HTMLElement => el('div', { class: 'stack' }, el('h3', { class: 'sub' }, 'More ways to reach it'),
+  el('ul', { class: 'steps' },
+    el('li', {}, 'Add the Light Tuner widget to your Home Screen or Lock Screen. It counts down to wind-down.'),
+    el('li', {}, 'Add the Night light button to Control Center.'),
+    el('li', {}, 'Ask Siri: “Light Tuner night light”.')));
+
 export function renderSetup(): void {
   const device = phoneState();
   if (device) { renderPhone(device); draw(); return; }
   const os = S.os;
   press($('#os'), $(`#os [data-os=${os}]`));
+  $('#os').hidden = apple !== null;
   $('#guide').replaceChildren(...GUIDES[os].map(guide), ...(os === 'ios' ? [guide(SHORTCUTS)] : []));
   $('#linkBox').hidden = os !== 'ios';
   $<HTMLInputElement>('#iL').checked = S.linked;
   $('#undo').replaceChildren(el('h3', { class: 'sub' }, 'Put my screen back'), el('p', {}, 'Work down the list and stop when your screen looks right.'), list(UNDO[os]));
-  $('#more').replaceChildren(reminder(), ...(standalone() ? [] : [homeScreen(os)]));
+  $('#more').replaceChildren(reminder(), ...(standalone() || apple ? [] : [homeScreen(os)]), ...(apple ? [appleExtras()] : []));
   draw();
 }
 

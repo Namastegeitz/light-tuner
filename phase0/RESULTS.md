@@ -3,7 +3,7 @@
 | Route | Taps each time | App jumps | Can it show the wrong state? | Status |
 | --- | --- | --- | --- | --- |
 | iPhone: click the side button 3 times | 3 clicks, works anywhere | None | No. There is no switch to be wrong, the screen itself is the answer | Steps from Apple's guide. **Needs your iPhone** |
-| iPhone: web page runs a shortcut | 1 tap | To Shortcuts and back | Yes, if you also use the three clicks. A web page cannot read the tint, so it must say "Turn on" and "Turn off" | Page built and link format checked. **Needs your iPhone** |
+| iPhone: web page runs a shortcut | 1 tap | To Shortcuts and back | Yes, if you also use the three clicks. A web page cannot read the tint, so it must say "Turn on" and "Turn off" | Page built but not yet opened. The same link format is tested in the main app. **Needs your iPhone** |
 | iPhone: Control Center button | 1 swipe, 1 tap | None expected | Same as above | **Needs your iPhone** |
 | Android: switch in the app | 1 tap | None | No. It reads the real layer | See the Android section of PROGRESS.md |
 | Android: Quick Settings tile | 1 swipe, 1 tap | None | No. It reads the real layer | See the Android section of PROGRESS.md |

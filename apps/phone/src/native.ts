@@ -36,3 +36,16 @@ export const phoneState = (): PhoneState | null => (phone ? (JSON.parse(phone.st
 export function listen(changed: () => void, back: () => boolean): void {
   if (phone) Object.assign(window, { lightTunerChanged: changed, lightTunerBack: back });
 }
+
+/** The iPhone app shows this same page and adds `LightTunerIOS`. It cannot tint the whole phone, so the page keeps its own tint. */
+export interface AppleHost {
+  /** The page's saved state when the app opened. */
+  saved: string;
+  /** The phone has a flashlight that can be set low. */
+  torch: boolean;
+  /** Wind-down reminders are on and allowed. */
+  reminders: boolean;
+  post(message: Record<string, unknown>): void;
+}
+export const apple: AppleHost | null = (window as { LightTunerIOS?: AppleHost }).LightTunerIOS ?? null;
+if (apple) document.documentElement.dataset['app'] = 'ios';

@@ -406,7 +406,7 @@ test('reads clearly on every panel, in red light too', async ({ page }) => {
     await openAt(page, time);
     for (const id of ['sun', 'eye', 'air', 'phone', 'set', 'why']) {
       await page.locator(`[data-open=${id}]`).click();
-      if (id === 'why') for (const s of await page.locator('summary').all()) await s.click();
+      for (const s of await page.locator(`#${id} summary`).all()) await s.click();
       if (id === 'phone') await page.locator('#wrong').click();
       await settle(page);
       await expectReadable(page, `${id} at ${time}`);

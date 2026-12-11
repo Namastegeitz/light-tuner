@@ -12,7 +12,9 @@
     "dev": "npm run dev -w @light-tuner/phone",
     "build": "npm run build -w @light-tuner/phone",
     "curve": "npm run curve -w @light-tuner/core",
-    "vectors": "npm run vectors -w @light-tuner/core"
+    "vectors": "npm run vectors -w @light-tuner/core",
+    "build:ios": "node tools/build-ios-assets.mjs",
+    "ios:project": "node tools/ios-project.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

@@ -1,7 +1,7 @@
 /** The four buttons: outdoor timer, eye rest, breathing and night light. Also opening and closing panels. */
 import { kelvinToRgb, lerp, localTime } from '@light-tuner/core';
 import { $, $$, press } from './dom.ts';
-import { phone, phoneState } from './native.ts';
+import { apple, phone, phoneState } from './native.ts';
 import { draw } from './screen.ts';
 import { now, S, save, zone } from './state.ts';
 
@@ -12,6 +12,7 @@ const stop = () => { halt?.(); halt = null; };
 
 async function keepAwake(): Promise<void> {
   if (phone) { phone.stage(true, !$('#lamp').hidden); return; }
+  if (apple) { apple.post({ stage: true }); return; }
   try { lock = await navigator.wakeLock.request('screen'); if (!halt) { await lock.release(); lock = null; } } catch { /* not supported or battery saver: the timer still runs */ }
 }
 
@@ -31,7 +32,7 @@ function run(sec: number, tick: (s: number) => void, end: () => void): void {
   const timer = setInterval(() => { if (document.hidden) frame(); }, 1000);
   const back = () => { if (!document.hidden && !lock) void keepAwake(); };
   document.addEventListener('visibilitychange', back);
-  halt = () => { dead = true; clearInterval(timer); document.removeEventListener('visibilitychange', back); void lock?.release().catch(() => {}); lock = null; phone?.stage(false, false); };
+  halt = () => { dead = true; clearInterval(timer); document.removeEventListener('visibilitychange', back); void lock?.release().catch(() => {}); lock = null; phone?.stage(false, false); apple?.post({ stage: false }); };
   requestAnimationFrame(loop);
 }
 
@@ -91,14 +92,14 @@ function showButtons(): void {
 function lampRun(): void {
   showButtons();
   const torch = $<HTMLInputElement>('#lampTorch');
-  torch.closest('label')!.hidden = phoneState()?.dimTorch !== true;
-  torch.onchange = () => phone?.torch(torch.checked);
+  torch.closest('label')!.hidden = (phoneState()?.dimTorch ?? apple?.torch) !== true;
+  torch.onchange = () => { phone?.torch(torch.checked); apple?.post({ torch: torch.checked }); };
   const amber = kelvinToRgb(1900), total = lampMinutes * 60;
   run(total, (s) => {
     const p = s / total, b = Math.pow(1 - p, 1.2), red = lampRed ? 1 : Math.min(1, p * 1.6);
     $('#glow').style.background = `rgb(${[b, lerp(amber[1], 0, red) * b, 0].map((v) => Math.round(v * 255)).join(',')})`;
     text('#lampC', `${mmss(total - s)} until dark`);
-  }, () => { $('#glow').style.background = '#000'; text('#lampC', 'Good night'); torch.checked = false; phone?.torch(false); });
+  }, () => { $('#glow').style.background = '#000'; text('#lampC', 'Good night'); torch.checked = false; phone?.torch(false); apple?.post({ torch: false }); });
 }
 
 const onOpen: Record<string, () => void> = { sun: sunReset, eye: eyeRun, air: airReset, lamp: lampRun };
@@ -121,6 +122,7 @@ export function close(): void {
   stop();
   $<HTMLInputElement>('#lampTorch').checked = false;
   phone?.torch(false);
+  apple?.post({ torch: false });
   phone?.panel(false);
   clearTimeout(hideTimer);
   for (const p of $$('.panel')) p.hidden = true;

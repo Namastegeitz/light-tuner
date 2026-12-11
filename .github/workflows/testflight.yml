@@ -1,0 +1,35 @@
+# Sends the iPhone app to TestFlight. Start it by hand from the Actions tab.
+# Needs four repository secrets, made in App Store Connect under Users and Access, Integrations, App Store Connect API:
+#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the .p8 file's text).
+name: TestFlight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run build:ios
+      - name: Archive and upload
+        working-directory: apps/ios
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          KEY_FILE="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$KEY" > "$KEY_FILE"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY_FILE -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER"
+          xcodebuild -project LightTuner.xcodeproj -scheme LightTuner -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/LightTuner.xcarchive" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" $AUTH archive
+          /usr/libexec/PlistBuddy -c "Set :teamID $TEAM" ExportOptions.plist
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/LightTuner.xcarchive" -exportOptionsPlist ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" $AUTH
+          rm -f "$KEY_FILE"

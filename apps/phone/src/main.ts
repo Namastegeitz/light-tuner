@@ -1,8 +1,8 @@
 import { curveAt } from '@light-tuner/core';
 import { $, $$ } from './dom.ts';
-import { listen, phone } from './native.ts';
+import { apple, listen, phone } from './native.ts';
 import { firstRun, wireSettings } from './options.ts';
-import { close, wirePanels } from './panels.ts';
+import { close, open, wirePanels } from './panels.ts';
 import { wireScience } from './science.ts';
 import { draw, say, wireRing } from './screen.ts';
 import { renderSetup, runShortcut, wireSetup } from './setup.ts';
@@ -34,4 +34,7 @@ draw();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
 addEventListener('pageshow', draw);
 
-if (!phone && 'serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register('./sw.js').catch(() => {});
+// The iPhone app can open a panel straight away, from Siri, a widget or Control Center.
+if (apple) Object.assign(window, { lightTunerChanged: () => { if (!$('#phone').hidden) renderSetup(); }, lightTunerOpen: (id: string) => { if ($('#first').hidden) open(id); } });
+
+if (!phone && !apple && 'serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -45,3 +45,23 @@ test('what the user actually sees follows the wording rules', async ({ page }) =
   }
   expect((await page.locator('#set').textContent())!).toContain(DISCLAIMER);
 });
+
+test('the store listings follow the wording rules and fit the stores’ limits', () => {
+  const limits: Record<string, Record<string, number>> = {
+    'google-play': { 'App name': 30, 'Short description': 80, 'Full description': 4000 },
+    'app-store': { 'Name': 30, 'Subtitle': 30, 'Promotional text': 170, 'Keywords': 100, 'Description': 4000 },
+  };
+  for (const [store, fields] of Object.entries(limits)) {
+    const text = readFileSync(`../../docs/store/${store}/listing.md`, 'utf8');
+    for (const [field, max] of Object.entries(fields)) {
+      const block = new RegExp(`## ${field} \\([^)]*\\)\\s*\`\`\`\\n([\\s\\S]*?)\\n\`\`\``).exec(text)?.[1];
+      expect(block, `${store} ${field}`).toBeDefined();
+      expect([...block!].length, `${store} ${field} is too long`).toBeLessThanOrEqual(max);
+      check(block!, `${store} ${field}`);
+    }
+    if (store === 'app-store') expect(text.replace(/^Paste[^\n]*\n/m, '')).not.toMatch(/android|google play/i);
+    if (store === 'google-play') expect(text).not.toMatch(/iphone|ios\b|app store/i);
+  }
+  expect(readFileSync('../../docs/store/app-store/listing.md', 'utf8')).toContain(DISCLAIMER);
+  check(readFileSync('../../docs/store/privacy.html', 'utf8'), 'privacy policy');
+});

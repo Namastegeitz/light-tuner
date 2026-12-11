@@ -1,7 +1,7 @@
 /** The Settings panel and the three first-run questions. */
 import { CITIES, clearTonight, placeForZip, planAt, searchCities, setTonight, tonight, type Mode, type Place } from '@light-tuner/core';
 import { $, $$, el, press } from './dom.ts';
-import { phone } from './native.ts';
+import { apple, phone } from './native.ts';
 import { whenOpened } from './panels.ts';
 import { draw, setPreview } from './screen.ts';
 import { freshState, live, now, S, save, T, Tat, zone, type Phone } from './state.ts';
@@ -101,7 +101,7 @@ export function firstRun(): void {
   const panel = $('#first');
   const ask = () => {
     const isTime = step < 2;
-    $('#firstN').textContent = `${step + 1} of 3`;
+    $('#firstN').textContent = `${step + 1} of ${apple ? 2 : 3}`;
     $('#firstH').textContent = ['When do you wake up?', 'When do you go to bed?', phone ? 'Tint your whole phone?' : 'Which phone is this?'][step]!;
     $('#firstF').textContent = ['Your usual time is fine. If it varies, you can change any single night later.', 'Wind-down starts 3 hours before this.', phone ? 'Your phone opens a settings page. Switch on Light Tuner there, then come back.' : 'Each phone is set up a little differently.'][step]!;
     $('#firstT').hidden = $('#firstGo').hidden = !isTime;
@@ -112,12 +112,13 @@ export function firstRun(): void {
     $('#firstH').focus({ preventScroll: true });
   };
   const keep = () => { const m = fromField(input('#firstT').value); if (m !== null && step < 2) S.settings[step === 0 ? 'wake' : 'bed'] = m; };
-  $('#firstGo').onclick = () => { keep(); step++; ask(); };
+  // The iPhone app already knows which phone it is on.
+  $('#firstGo').onclick = () => { keep(); step++; if (apple && step === 2) { S.os = 'ios'; finish(); } else ask(); };
   $('#firstBack').onclick = () => { keep(); step--; ask(); };
-  const finish = () => {
+  function finish(): void {
     S.ready = true; S.on = true; save();
     panel.hidden = true; $('#app').inert = false; draw(); $('#sw').focus({ preventScroll: true });
-  };
+  }
   for (const b of $$('#firstOs button')) b.onclick = () => { S.os = b.dataset['os'] as Phone; finish(); };
   $('#allowYes').onclick = () => { S.os = 'and'; finish(); phone?.setOn(true); };
   $('#allowLater').onclick = () => { S.os = 'and'; finish(); };

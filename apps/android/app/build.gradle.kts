@@ -14,8 +14,19 @@ android {
         versionCode = 1
         versionName = "0.1.0"
     }
+    // The upload key and its password come from tools/build-release.ps1, which reads them from the Windows Credential Manager.
+    val uploadStore = System.getenv("LT_UPLOAD_STORE")
+    signingConfigs {
+        if (uploadStore != null) create("upload") {
+            storeFile = file(uploadStore)
+            storePassword = System.getenv("LT_UPLOAD_PASS")
+            keyAlias = "upload"
+            keyPassword = System.getenv("LT_UPLOAD_PASS")
+        }
+    }
     buildTypes {
         release {
+            if (uploadStore != null) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

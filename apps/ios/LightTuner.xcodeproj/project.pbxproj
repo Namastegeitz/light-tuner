@@ -1,0 +1,238 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4C61F4E2CBBCC7048B0F2D8F = {isa = PBXBuildFile; fileRef = F234091CF622419C7A5C921C; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		6FA60F9236E10507FAEB2D8A = {isa = PBXContainerItemProxy; containerPortal = 05CB37C981B39E7864375D86; proxyType = 1; remoteGlobalIDString = CE65D5A66B8E1A615CE3D6D5; remoteInfo = LightTunerWidgets; };
+		FFFCEEB3AD9B674356B0CA5B = {isa = PBXContainerItemProxy; containerPortal = 05CB37C981B39E7864375D86; proxyType = 1; remoteGlobalIDString = 6ABEA6E9E846E52DA4F8A814; remoteInfo = LightTuner; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2F924FE1DB4E42E4C477BC52 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (4C61F4E2CBBCC7048B0F2D8F, ); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		795A6608C262ADAE57C04137 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LightTunerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		ED7B4F840A53E165FE758231 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LightTuner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F234091CF622419C7A5C921C = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LightTunerWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		7528F75CB8F124EBDB467EBF = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Info.plist, ); target = CE65D5A66B8E1A615CE3D6D5; };
+		A3503ACA05C3465D604A0B78 = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Info.plist, ); target = 6ABEA6E9E846E52DA4F8A814; };
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		7116D5BC71904D40C24F3100 = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (7528F75CB8F124EBDB467EBF, ); path = Widgets; sourceTree = "<group>"; };
+		85C754F9DC4F9884A764AA50 = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		D29F91096768875368D3B05C = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A3503ACA05C3465D604A0B78, ); path = LightTuner; sourceTree = "<group>"; };
+		E0712D4206F5DDFD71523B79 = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0333489692B8C0045508170A = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		2331DDFA099BA5F291A20CE8 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		EAD3B1EA0E322F0AC3B22905 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A6E88735591D1CD47E6946C6 = {isa = PBXGroup; children = (ED7B4F840A53E165FE758231, F234091CF622419C7A5C921C, 795A6608C262ADAE57C04137, ); name = Products; sourceTree = "<group>"; };
+		F686A740A118A829E67A576C = {isa = PBXGroup; children = (D29F91096768875368D3B05C, 85C754F9DC4F9884A764AA50, 7116D5BC71904D40C24F3100, E0712D4206F5DDFD71523B79, A6E88735591D1CD47E6946C6, ); sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6ABEA6E9E846E52DA4F8A814 = {isa = PBXNativeTarget; buildConfigurationList = 6C7E54E63695263EC023B975; buildPhases = (
+				C53CA486751C5334496DA170,
+				0333489692B8C0045508170A,
+				936F01E73B65AD52C3084035,
+				6734D6DF852E5050F503DB08,
+				2F924FE1DB4E42E4C477BC52,
+			); buildRules = (); dependencies = (D98FD27B6ADD687657D7F2AB, ); fileSystemSynchronizedGroups = (D29F91096768875368D3B05C, 85C754F9DC4F9884A764AA50, ); name = LightTuner; productName = LightTuner; productReference = ED7B4F840A53E165FE758231; productType = "com.apple.product-type.application"; };
+		CE65D5A66B8E1A615CE3D6D5 = {isa = PBXNativeTarget; buildConfigurationList = 17D1AE04A402C45D407E3CFE; buildPhases = (
+				321D1ABEC2BCCBC51FB5AC85,
+				2331DDFA099BA5F291A20CE8,
+				D386EE62C0022F7D33EC349B,
+				6B0C366649FF46B646CB6437,
+			); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (7116D5BC71904D40C24F3100, 85C754F9DC4F9884A764AA50, ); name = LightTunerWidgets; productName = LightTunerWidgets; productReference = F234091CF622419C7A5C921C; productType = "com.apple.product-type.app-extension"; };
+		CFB52D8B781A300B4001D1A4 = {isa = PBXNativeTarget; buildConfigurationList = 7C3E58DBB0EDA1C2065A4FDB; buildPhases = (
+				430AD7F8C03FDF1074F82E1A,
+				EAD3B1EA0E322F0AC3B22905,
+				5A9706DF2216959524DA832A,
+			); buildRules = (); dependencies = (FFB88C95146259F9FEE8C9F7, ); fileSystemSynchronizedGroups = (E0712D4206F5DDFD71523B79, ); name = LightTunerTests; productName = LightTunerTests; productReference = 795A6608C262ADAE57C04137; productType = "com.apple.product-type.bundle.unit-test"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		05CB37C981B39E7864375D86 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2600; LastUpgradeCheck = 2600; TargetAttributes = {6ABEA6E9E846E52DA4F8A814 = {CreatedOnToolsVersion = 26.0; }; CE65D5A66B8E1A615CE3D6D5 = {CreatedOnToolsVersion = 26.0; }; CFB52D8B781A300B4001D1A4 = {CreatedOnToolsVersion = 26.0; TestTargetID = 6ABEA6E9E846E52DA4F8A814; }; }; }; buildConfigurationList = 3BCD080327E1E7FFCDDA2E38; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = F686A740A118A829E67A576C; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = A6E88735591D1CD47E6946C6; projectDirPath = ""; projectRoot = ""; targets = (6ABEA6E9E846E52DA4F8A814, CE65D5A66B8E1A615CE3D6D5, CFB52D8B781A300B4001D1A4, ); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5A9706DF2216959524DA832A = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		936F01E73B65AD52C3084035 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D386EE62C0022F7D33EC349B = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		6734D6DF852E5050F503DB08 = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputFileListPaths = (); inputPaths = (); name = "Copy the screen and engine"; outputFileListPaths = (); outputPaths = (); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "/bin/sh \"$SRCROOT/copy-assets.sh\" app\n"; };
+		6B0C366649FF46B646CB6437 = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputFileListPaths = (); inputPaths = (); name = "Copy the screen and engine"; outputFileListPaths = (); outputPaths = (); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "/bin/sh \"$SRCROOT/copy-assets.sh\" widgets\n"; };
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		321D1ABEC2BCCBC51FB5AC85 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		430AD7F8C03FDF1074F82E1A = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		C53CA486751C5334496DA170 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D98FD27B6ADD687657D7F2AB = {isa = PBXTargetDependency; target = CE65D5A66B8E1A615CE3D6D5; targetProxy = 6FA60F9236E10507FAEB2D8A; };
+		FFB88C95146259F9FEE8C9F7 = {isa = PBXTargetDependency; target = 6ABEA6E9E846E52DA4F8A814; targetProxy = FFFCEEB3AD9B674356B0CA5B; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		36D18EECC3055D68D52105BA = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LightTuner/LightTuner.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LightTuner/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Light Tuner";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
+				PRODUCT_BUNDLE_IDENTIFIER = app.lighttuner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				ENABLE_PREVIEWS = YES;
+			}; name = Debug; };
+		638245F3DF3FB73DF12DFE5B = {isa = XCBuildConfiguration; buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Light Tuner";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				PRODUCT_BUNDLE_IDENTIFIER = app.lighttuner.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			}; name = Debug; };
+		67304B88A3EF8EDA4FF1F58C = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEVELOPMENT_TEAM = "";
+				CODE_SIGN_STYLE = Automatic;
+				TARGETED_DEVICE_FAMILY = 1;
+				MARKETING_VERSION = 0.1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			}; name = Release; };
+		746871D7A708821B6681F731 = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LightTuner/LightTuner.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LightTuner/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Light Tuner";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", );
+				PRODUCT_BUNDLE_IDENTIFIER = app.lighttuner;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				ENABLE_PREVIEWS = YES;
+			}; name = Release; };
+		757CF4A669C9F01A602693DE = {isa = XCBuildConfiguration; buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.lighttuner.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LightTuner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LightTuner";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+			}; name = Debug; };
+		9E6730E41EDB3CE1361A031C = {isa = XCBuildConfiguration; buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEVELOPMENT_TEAM = "";
+				CODE_SIGN_STYLE = Automatic;
+				TARGETED_DEVICE_FAMILY = 1;
+				MARKETING_VERSION = 0.1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			}; name = Debug; };
+		F46C3E48B808981BC3A2E27F = {isa = XCBuildConfiguration; buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.lighttuner.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LightTuner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LightTuner";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+			}; name = Release; };
+		F650EC047E5345F508156811 = {isa = XCBuildConfiguration; buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widgets/Widgets.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Light Tuner";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				PRODUCT_BUNDLE_IDENTIFIER = app.lighttuner.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			}; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		17D1AE04A402C45D407E3CFE = {isa = XCConfigurationList; buildConfigurations = (638245F3DF3FB73DF12DFE5B, F650EC047E5345F508156811, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		3BCD080327E1E7FFCDDA2E38 = {isa = XCConfigurationList; buildConfigurations = (9E6730E41EDB3CE1361A031C, 67304B88A3EF8EDA4FF1F58C, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		6C7E54E63695263EC023B975 = {isa = XCConfigurationList; buildConfigurations = (36D18EECC3055D68D52105BA, 746871D7A708821B6681F731, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		7C3E58DBB0EDA1C2065A4FDB = {isa = XCConfigurationList; buildConfigurations = (757CF4A669C9F01A602693DE, F46C3E48B808981BC3A2E27F, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 05CB37C981B39E7864375D86;
+}

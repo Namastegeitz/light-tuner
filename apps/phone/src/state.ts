@@ -1,4 +1,4 @@
-import { phone, phoneState } from './native.ts';
+import { apple, phone, phoneState } from './native.ts';
 import { activePlace, DEFAULTS, pruneOneDay, localTime, readSettings, type Settings } from '@light-tuner/core';
 
 export type Phone = 'ios' | 'and';
@@ -19,13 +19,13 @@ export interface AppState {
 const KEY = 'light-tuner';
 /** In a browser the page starts without dimming, because the phone's own brightness slider dims the whole screen and reads better. */
 const PAGE_DEFAULTS: Settings = phone ? DEFAULTS : { ...DEFAULTS, dimming: 0 };
-const guessPhone = (): Phone => (/android/i.test(navigator.userAgent) ? 'and' : 'ios');
+const guessPhone = (): Phone => (apple ? 'ios' : /android/i.test(navigator.userAgent) ? 'and' : 'ios');
 export const freshState = (): AppState => ({ on: true, ready: false, os: guessPhone(), linked: false, sunDay: '', pace: 1, settings: { ...PAGE_DEFAULTS, oneDay: {} } });
 
 function load(): AppState {
   const base = freshState();
   try {
-    const r = JSON.parse((phone ? phone.load() : localStorage.getItem(KEY)) ?? 'null') as Record<string, unknown> | null;
+    const r = JSON.parse((phone ? phone.load() : apple ? apple.saved : localStorage.getItem(KEY)) ?? 'null') as Record<string, unknown> | null;
     if (!r || typeof r !== 'object') return base;
     return {
       on: r['on'] !== false,
@@ -45,7 +45,7 @@ export const now = (): Date => new Date();
 
 export function save(): void {
   S.settings = pruneOneDay(S.settings, localTime(now(), zone()));
-  try { if (phone) phone.save(JSON.stringify(S)); else localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private browsing: keep working without saving */ }
+  try { const json = JSON.stringify(S); if (phone) phone.save(json); else if (apple) apple.post({ save: json }); else localStorage.setItem(KEY, json); } catch { /* private browsing: keep working without saving */ }
 }
 
 /** Whether the tint is on. In the Android app this is read from the phone, never remembered. */

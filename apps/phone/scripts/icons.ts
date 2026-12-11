@@ -1,6 +1,10 @@
 /** Draws the app icon and saves it at every size the phones need. Run: node scripts/icons.ts */
 import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+// @ts-expect-error plain JavaScript helper
+import { dropAlpha } from '../../../tools/png.mjs';
+import { mkdirSync } from 'node:fs';
+mkdirSync('../../docs/store/google-play', { recursive: true });
 
 const seg = (from: number, to: number, r: number, color: string) => {
   const p = (d: number) => { const a = (d * Math.PI) / 180; return `${(256 + r * Math.sin(a)).toFixed(1)} ${(256 - r * Math.cos(a)).toFixed(1)}`; };
@@ -17,5 +21,14 @@ for (const [name, size, scale, round] of [['icon-192', 192, 0.94, 112], ['icon-5
   await page.setContent(`<style>body{margin:0}svg{display:block;width:100vw;height:100vh}</style>${svg(scale, round)}`);
   await page.screenshot({ path: `public/icons/${name}.png`, omitBackground: true });
   await page.close();
+}
+// Store icons are full squares: the stores round the corners themselves. Neither may be see-through.
+const stores = [['../ios/LightTuner/Assets.xcassets/AppIcon.appiconset/icon-1024.png', 1024], ['../../docs/store/google-play/icon-512.png', 512]] as const;
+for (const [path, size] of stores) {
+  const page = await browser.newPage({ viewport: { width: size, height: size } });
+  await page.setContent(`<style>body{margin:0}svg{display:block;width:100vw;height:100vh}</style>${svg(0.86, 0)}`);
+  await page.screenshot({ path });
+  await page.close();
+  dropAlpha(path, [0x35, 0x10, 0x29]);
 }
 await browser.close();
