@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Light Tuner phone screen</title>
+<meta name="claude:search" content="Working phone screen for Light Tuner, a screen-comfort app. One large on/off circle sits inside a 24-hour ring that follows wake time, sunset and bedtime, and the page warms its own colors to match. Four buttons open an outdoor light timer, a 20-second eye rest, a breathing guide and a fading night light. Includes iPhone and Android setup steps and a page on the research. Similar to a night mode or blue light filter app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6fc3f5">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap">
+<style>
+/* VOICE everyday, calm, one thumb
+   IDEA the light switch in the hall, set inside a sundial: noon at the top, midnight at the bottom
+   PICTURE the ring of the day with the on/off circle inside it, glowing the color the screen will be
+   COLOUR the sky's own: gold morning, blue day, apricot dusk, plum evening, ember night; yellow, blue, white, red buttons
+   TYPE Atkinson Hyperlegible Next, drawn by the Braille Institute for easy reading
+   LAYOUT phone: ring, status, four buttons, setup. Wide: ring left, the rest right */
+:root{color-scheme:light;--bg:#6fc3f5;--ink:#06263b;--plate:rgba(4,40,66,.2);--line:rgba(4,40,66,.35);--b1:#ffdc3c;--t1:#2b2100;--b2:#0b5699;--t2:#fff;--b3:#fff;--t3:#06263b;--b4:#b3121d;--t4:#fff;--disc:#fff;--dt:#1d1206}
+[data-phase=morning]{--bg:#ffdf86;--ink:#2e1d00;--plate:rgba(80,50,0,.2);--line:rgba(80,50,0,.4);--b1:#ffab1a}
+[data-phase=late]{--bg:#ff9f70;--ink:#36101a;--plate:rgba(80,10,20,.22);--line:rgba(80,10,20,.42);--t3:#36101a;--b2:#7a2350}
+[data-phase=wind]{color-scheme:dark;--bg:#351029;--ink:#fff1e6;--plate:rgba(255,220,200,.14);--line:rgba(255,220,200,.42);--b1:#7a4d00;--t1:#fff;--b2:#4b3478;--b3:#6d3b56;--t3:#fff;--b4:#8f0f19;--disc:#8e3d1e;--dt:#fff}
+[data-phase=night]{color-scheme:dark;--bg:#1a0406;--ink:#fff1e6;--plate:rgba(255,200,190,.12);--line:rgba(255,200,190,.5);--b1:#4c2f00;--t1:#fff;--b2:#36245a;--b3:#482636;--t3:#fff;--b4:#5c0a11;--disc:#4d0f0a;--dt:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg)}
+body{color:var(--ink);font:400 17px/1.45 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+h1,h2,p,ol,ul{margin:0}:focus-visible{outline:3px solid currentColor;outline-offset:3px}[hidden]{display:none!important}
+#tint{position:fixed;inset:0;z-index:50;pointer-events:none;mix-blend-mode:multiply;background:#fff;transition:background-color .6s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#app{min-height:100%;background:var(--bg);transition:background-color .6s;padding:max(10px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.wrap{max-width:430px;margin:0 auto;display:grid;gap:8px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.top h1{font-size:19px;font-weight:700}.top nav{display:flex;gap:4px;margin-right:-10px}
+.top nav button{min-height:44px;padding:0 10px;font-weight:600;font-size:16px}
+.dial{position:relative;width:min(72vw,268px);aspect-ratio:1;margin:-2px auto 0}
+.dial svg{width:100%;height:100%;display:block;overflow:visible}
+.dial .hit{fill:none;stroke:transparent;stroke-width:46;pointer-events:stroke;touch-action:none;cursor:grab}
+.dial text{fill:var(--ink);font-size:17px;font-weight:600;text-anchor:middle}
+#knob{cursor:grab;touch-action:none;outline:none}#knob:focus-visible circle{stroke-width:7}
+#arcs path{fill:none;stroke-width:26;transition:opacity .4s}[data-phase=night] #arcs path{opacity:.6}
+.off #arcs path{opacity:.4}
+#sw{position:absolute;inset:21.5%;border-radius:50%;display:grid;place-content:center;gap:2px;text-align:center;background:var(--disc);color:var(--dt);box-shadow:0 0 0 7px var(--plate);transition:background-color .3s,box-shadow .3s,transform .12s}
+#sw:active{transform:scale(.96)}#sw b{font-size:46px;line-height:1;font-weight:800}#sw span{font-size:14px;font-weight:600}
+.off #sw{background:var(--plate);color:var(--ink);box-shadow:inset 0 0 0 3px var(--line)}
+.clock{display:flex;justify-content:center;align-items:center;gap:12px;min-height:40px;margin-top:2px;font-size:16px}
+.clock button{min-height:40px;padding:0 16px;border-radius:20px;background:var(--plate);font-weight:700}
+</style>
+<div class="wrap">
+<header class="top"><h1>Light Tuner</h1><nav><button data-open="why">Why it works</button><button data-open="set">Settings</button></nav></header>
+<div class="col1">
+<div class="dial">
+<svg viewBox="0 0 320 320" aria-hidden="false"><circle cx="160" cy="160" r="142" fill="none" stroke="var(--plate)" stroke-width="34"/><g id="arcs"></g><circle class="hit" cx="160" cy="160" r="142"/><text x="160" y="53">noon</text><text x="160" y="279">midnight</text>
+<g id="knob" tabindex="0" role="slider" aria-label="Preview time of day" aria-valuemin="0" aria-valuemax="1439"><circle r="17" fill="#fff" stroke="#1d1206" stroke-width="4"/><circle r="5" fill="#1d1206"/></g></svg>
+<button id="sw" role="switch" aria-checked="true" aria-label="Light Tuner"><b>On</b><span>Tap to turn off</span></button>
+</div>
+<p class="clock"><span id="clock"></span><button id="back" hidden>Back to now</button></p>
+</div>
+<style>
+.col2{display:grid;gap:12px;align-content:start}
+.say{text-align:center;text-wrap:balance}.say h2{font-size:27px;line-height:1.1;font-weight:700;letter-spacing:-.01em}.say p{margin-top:5px;min-height:49px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts button{min-height:78px;border-radius:20px;padding:12px 14px;display:grid;align-content:space-between;justify-items:start;text-align:left;font-weight:700;font-size:18px;line-height:1.15;transition:transform .12s,background-color .6s}
+.acts button:active{transform:scale(.97)}.acts svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.acts small{font-size:14px;font-weight:500;display:block;margin-top:1px}
+.setup{min-height:54px;border-radius:27px;font-weight:700;font-size:18px;box-shadow:inset 0 0 0 2.5px var(--ink)}
+.note{font-size:14.5px;text-align:center;text-wrap:balance}
+@media(min-width:700px){.wrap{max-width:900px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;align-items:center}.top{grid-column:1/-1}.dial{width:min(40vw,380px)}.say{text-align:left}.note{text-align:left}#app{display:grid;align-content:center}}
+</style>
+<div class="col2">
+<div class="say" aria-live="polite"><h2 id="h"></h2><p id="p"></p></div>
+<div class="acts">
+<button data-open="sun" style="background:var(--b1);color:var(--t1)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26M8 24a8 8 0 0 1 16 0M16 11V6M6.8 14.8 3.6 11.6M25.2 14.8l3.2-3.2"/></svg><span>Go outside<small id="sunNote">Morning light</small></span></button>
+<button data-open="eye" style="background:var(--b2);color:var(--t2)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.5 16S7.5 7.5 16 7.5 29.5 16 29.5 16 24.5 24.5 16 24.5 2.5 16 2.5 16Z"/><circle cx="16" cy="16" r="4"/></svg><span>Rest my eyes<small>20 seconds</small></span></button>
+<button data-open="air" style="background:var(--b3);color:var(--t3)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12h16a4 4 0 1 0-4-4M3 18h22a4 4 0 1 1-4 4M3 24h10"/></svg><span>Breathe<small>Slow sighs, 5 min</small></span></button>
+<button data-open="lamp" style="background:var(--b4);color:var(--t4)"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 19.5A12 12 0 0 1 12.500 5a11.500 11.500 0 1 0 14.500 14.500Z"/></svg><span>Night light<small>Fades to dark</small></span></button>
+</div>
+<button class="setup" data-open="phone">Tint my whole phone</button>
+<p class="note">This page colors itself. Apple and Android control the rest of your screen, so setup takes about a minute.</p>
+</div>
+</div>
+</div>
+
+<style>
+.panel{position:fixed;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;background:var(--pb,var(--bg));color:var(--pi,var(--ink));padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.panel>div{max-width:520px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:44px}.bar h2{font-size:24px;line-height:1.1;font-weight:700}
+.bar button{min-height:44px;padding:0 18px;border-radius:22px;font-weight:700;box-shadow:inset 0 0 0 2px currentColor}
+.scene{flex:1 1 220px;min-height:200px;position:relative;margin:0 -20px;overflow:hidden}.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font-size:clamp(64px,22vw,104px);line-height:1;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cue{font-size:24px;line-height:1.2;font-weight:700;text-align:center;text-wrap:balance;min-height:58px}
+.fine{font-size:15px;text-align:center;text-wrap:balance}
+.chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.chips button{min-height:48px;border-radius:24px;font-weight:700;box-shadow:inset 0 0 0 2px currentColor}.chips [aria-pressed=true]{background:var(--pi,var(--ink));color:var(--pc,var(--pb,var(--bg)))}
+.go{min-height:60px;border-radius:30px;font-size:20px;font-weight:800;background:var(--pi,var(--ink));color:var(--pc,var(--pb,var(--bg)))}
+#sun{--pb:#ffcf33;--pi:#2b2100}#eye{--pb:#0b3f73;--pi:#fff}#air{--pb:#f4f0ff;--pi:#2a1747}
+[data-phase=wind] #sun,[data-phase=night] #sun{--pb:#3d2900;--pi:#fff}[data-phase=wind] #eye,[data-phase=night] #eye{--pb:#1f1230;--pi:#fff}[data-phase=wind] #air,[data-phase=night] #air{--pb:#2a0f1d;--pi:#fff}
+#lamp{background:#000;color:#fff;--pi:#fff;--pb:#000}
+#orb{position:absolute;left:50%;top:50%;width:min(62vw,270px);aspect-ratio:1;margin:calc(min(62vw,270px)/-2) 0 0 calc(min(62vw,270px)/-2);border-radius:50%;background:#8a5cf0;transform:scale(.42);box-shadow:0 0 0 14px rgba(138,92,240,.2)}
+[data-phase=wind] #orb,[data-phase=night] #orb{background:#e0633f;box-shadow:0 0 0 14px rgba(224,99,63,.22)}
+#lamp #glow{position:fixed;inset:0;max-width:none;min-height:0}#lamp .ctl{position:relative;z-index:1;justify-content:space-between;transition:opacity .8s}#lamp.quiet .ctl{opacity:0}#lamp .bar,#lamp .cue,#lamp .box{background:rgba(0,0,0,.62);border-radius:24px;padding:10px 14px}#lamp .cue{min-height:0;align-self:center;padding:12px 24px}
+</style>
+
+<section class="panel" id="sun" hidden aria-labelledby="sunH"><div>
+<div class="bar"><h2 id="sunH">Go outside</h2><button data-close>Done</button></div>
+<div class="scene"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle id="sunDisc" cx="200" cy="270" r="66" fill="#fff8d6"/><path d="M0 232Q90 196 200 226T400 214V300H0Z" fill="#e58a00"/><path d="M0 262Q130 226 250 256T400 248V300H0Z" fill="#a85400"/></svg></div>
+<p class="big" id="sunT">10:00</p>
+<p class="cue" id="sunC">Pick your sky, then step out</p>
+<div class="chips" id="sunChips"><button data-m="10" aria-pressed="true">Sunny, 10 min</button><button data-m="20" aria-pressed="false">Cloudy, 20 min</button></div>
+<button class="go" id="sunGo">Start</button>
+<p class="fine">Face toward the sun, never straight at it. Light through a window is much weaker, so go out.</p>
+</div></section>
+
+<section class="panel" id="eye" hidden aria-labelledby="eyeH"><div>
+<div class="bar"><h2 id="eyeH">Rest my eyes</h2><button data-close>Done</button></div>
+<div class="scene"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="236" cy="122" r="27" fill="#ffd98a"/><path d="M0 168 70 112l44 38 58-66 62 72 48-38 118 60v122H0Z" fill="#3f78ad"/><path d="M0 196Q100 168 210 188T400 178V300H0Z" fill="#1d5a91"/><path d="M0 232Q150 204 400 226V300H0Z" fill="#0a335e"/><rect id="wide" x="200" y="0" width="0" height="300" fill="#fff" opacity=".16"/></svg></div>
+<p class="big" id="eyeT">20</p>
+<p class="cue" id="eyeC" aria-live="polite">Look at the farthest thing you can see</p>
+<button class="go" id="eyeGo">Start again</button>
+</div></section>
+
+<section class="panel" id="air" hidden aria-labelledby="airH"><div>
+<div class="bar"><h2 id="airH">Breathe</h2><button data-close>Done</button></div>
+<div class="scene"><div id="orb"></div></div>
+<p class="cue" id="airC" aria-live="polite">Two breaths in through the nose, one long breath out</p>
+<p class="fine" id="airT" style="font-size:18px;font-weight:700">5:00</p>
+<div class="chips" id="airChips"><button data-m="1" aria-pressed="false">1 min</button><button data-m="3" aria-pressed="false">3 min</button><button data-m="5" aria-pressed="true">5 min</button></div>
+<button class="go" id="airGo">Start</button>
+<p class="fine">Stop if you feel dizzy. Ask a doctor first if you are pregnant or have a heart, lung, seizure or eye condition.</p>
+</div></section>
+
+<section class="panel" id="lamp" hidden aria-labelledby="lampH"><div id="glow"></div><div class="ctl">
+<div class="bar"><h2 id="lampH">Night light</h2><button data-close>Done</button></div>
+<p class="cue" id="lampC"></p>
+<div class="box" style="display:grid;gap:12px"><div class="chips" id="lampCol"><button data-c="amber" aria-pressed="true">Amber to red</button><button data-c="red" aria-pressed="false">Red only</button></div>
+<div class="chips" id="lampChips"><button data-m="10" aria-pressed="false">10 min</button><button data-m="20" aria-pressed="true">20 min</button><button data-m="45" aria-pressed="false">45 min</button></div>
+<p class="fine">Turn your phone face up beside you. Buttons hide after a few seconds; tap to bring them back.</p></div>
+</div></section>
+
+<style>
+.steps{padding-left:0;list-style:none;display:grid;gap:14px;counter-reset:s}.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-content:center;font-weight:800;background:var(--ink);color:var(--bg)}
+.sub{font-size:20px;line-height:1.2;font-weight:700;margin-top:8px}.fix{background:var(--plate);border-radius:16px;padding:14px 16px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px;min-height:56px;border-bottom:2px solid var(--line);font-weight:600}
+.field input[type=time],.field select{min-height:44px;max-width:210px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:transparent;font-size:17px}.field select option{color:#111;background:#fff}
+.field.wide{grid-template-columns:minmax(0,1fr);padding:10px 0}.field.wide span{display:flex;justify-content:space-between}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--plate);box-shadow:inset 0 0 0 2px var(--line)}input[type=range]::-moz-range-track{height:14px;border-radius:7px;background:var(--plate)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-9px;border-radius:50%;background:#fff;border:4px solid #1d1206}input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #1d1206}
+.study{display:grid;gap:3px;padding-bottom:14px;border-bottom:2px solid var(--line)}.study b{font-size:18px}.study i{font-style:normal;font-weight:700;font-size:15px}.study a{color:inherit;font-weight:600;font-size:15px;padding:4px 0}
+</style>
+
+<section class="panel" id="phone" hidden aria-labelledby="phoneH"><div>
+<div class="bar"><h2 id="phoneH">Tint my whole phone</h2><button data-close>Done</button></div>
+<div class="chips" id="os"><button data-os="ios" aria-pressed="true">iPhone</button><button data-os="and" aria-pressed="false">Android</button></div>
+<div id="ios" style="display:grid;gap:14px">
+<h3 class="sub">Red screen with three clicks</h3>
+<ol class="steps"><li>Open Settings, Accessibility, Display &amp; Text Size, then Color Filters.</li><li>Turn it on and choose Color Tint. Slide Intensity all the way up, then move Hue until the screen is red.</li><li>Turn Color Filters off again. Your tint is saved.</li><li>Go to Settings, Accessibility, Accessibility Shortcut, and choose Color Filters.</li><li>Click the side button three times, any time, to switch red on or off. On an iPhone SE, use the Home button.</li></ol>
+<p class="fix"><b>Screen turned gray?</b> Grayscale is selected. Go back to step 2 and choose Color Tint.</p>
+<h3 class="sub">Warm evenings on their own</h3>
+<ol class="steps"><li>Open Settings, Display &amp; Brightness, then Night Shift.</li><li>Turn on Scheduled and set it from <b class="vWind"></b> to <b class="vWake"></b>.</li><li>Slide the color all the way to More Warm, and lower your brightness too.</li></ol></div>
+<div id="and" hidden style="display:grid;gap:14px">
+<h3 class="sub">On and off from the top of the screen</h3>
+<ol class="steps"><li>Swipe down twice from the top, then tap the pencil or Edit.</li><li>Drag Night Light and Extra Dim to the top row. Samsung calls Night Light “Eye comfort shield”.</li><li>Swipe down and tap them, any time, to switch on or off.</li></ol>
+<h3 class="sub">Warm evenings on their own</h3>
+<ol class="steps"><li>Open Settings, Display, then Night Light.</li><li>Choose Schedule, Custom time, and set it from <b class="vWind"></b> to <b class="vWake"></b>.</li><li>Move the intensity slider to the warmest end.</li></ol>
+<p class="fix"><b>Can’t find it?</b> Names differ by phone maker. Search Settings for “night” or “eye comfort”.</p></div>
+</div></section>
+
+<section class="panel" id="set" hidden aria-labelledby="setH"><div>
+<div class="bar"><h2 id="setH">Settings</h2><button data-close>Done</button></div>
+<div><label class="field" for="iW">I wake up at<input type="time" id="iW"></label><label class="field" for="iB">I go to bed at<input type="time" id="iB"></label>
+<label class="field" for="iC">Sun times for<select id="iC"></select></label>
+<p class="field">Sunset today<b id="tS"></b></p>
+<label class="field wide" for="iK"><span>Evening warmth<b id="oK"></b></span><input type="range" id="iK" min="-50" max="50" step="10"></label>
+<label class="field wide" for="iD"><span>Dim this page<b id="oD"></b></span><input type="range" id="iD" min="0" max="60" step="10"></label></div>
+<button class="setup" id="reset">Reset everything</button>
+<p class="fine">Saved in this browser only. Light Tuner is a comfort tool, not a medical device. See an eye doctor about any eye symptoms.</p>
+</div></section>
+
+<section class="panel" id="why" hidden aria-labelledby="whyH"><div>
+<div class="bar"><h2 id="whyH">Why it works</h2><button data-close>Done</button></div>
+<div id="studies" style="display:grid;gap:14px"></div>
+</div></section>
+<div id="tint"></div>
+
+<script>
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],root=document.documentElement,DAY=1440,mod=(a,n)=>((a%n)+n)%n;
+const CITIES=[['Philadelphia',39.95,-75.17,'America/New_York'],['New York',40.71,-74.01,'America/New_York'],['Miami',25.76,-80.19,'America/New_York'],['Toronto',43.65,-79.38,'America/Toronto'],['Chicago',41.88,-87.63,'America/Chicago'],['Houston',29.76,-95.37,'America/Chicago'],['Denver',39.74,-104.99,'America/Denver'],['Phoenix',33.45,-112.07,'America/Phoenix'],['Los Angeles',34.05,-118.24,'America/Los_Angeles'],['Seattle',47.61,-122.33,'America/Los_Angeles'],['Anchorage',61.22,-149.9,'America/Anchorage'],['Honolulu',21.31,-157.86,'Pacific/Honolulu'],['Mexico City',19.43,-99.13,'America/Mexico_City'],['São Paulo',-23.55,-46.63,'America/Sao_Paulo'],['London',51.51,-.13,'Europe/London'],['Lisbon',38.72,-9.14,'Europe/Lisbon'],['Faro, Portugal',37.02,-7.93,'Europe/Lisbon'],['Madrid',40.42,-3.7,'Europe/Madrid'],['Paris',48.86,2.35,'Europe/Paris'],['Berlin',52.52,13.4,'Europe/Berlin'],['Lagos',6.52,3.38,'Africa/Lagos'],['Johannesburg',-26.2,28.05,'Africa/Johannesburg'],['Dubai',25.2,55.27,'Asia/Dubai'],['Mumbai',19.08,72.88,'Asia/Kolkata'],['Manila',14.6,120.98,'Asia/Manila'],['Tokyo',35.68,139.69,'Asia/Tokyo'],['Sydney',-33.87,151.21,'Australia/Sydney']];
+const zone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch{return''}})();
+const base=()=>({on:true,wake:420,bed:1380,city:Math.max(-1,CITIES.findIndex(c=>c[3]===zone)),warm:0,dim:0,sunDay:''});
+let S=base();try{Object.assign(S,JSON.parse(localStorage.getItem('light-tuner')||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem('light-tuner',JSON.stringify(S))}catch{}};
+let pv=null;
+
+/* sun and curve */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function sunset(){const d=new Date(),off=-d.getTimezoneOffset(),c=CITIES[S.city]||['',40,off/4],n=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/864e5),g=2*Math.PI/365*n,sin=Math.sin,cos=Math.cos,r=Math.PI/180;
+  const eq=229.18*(.000075+.001868*cos(g)-.032077*sin(g)-.014615*cos(2*g)-.040849*sin(2*g)),de=.006918-.399912*cos(g)+.070257*sin(g)-.006758*cos(2*g)+.000907*sin(2*g)-.002697*cos(3*g)+.00148*sin(3*g);
+  const h=Math.acos(cos(90.833*r)/(cos(c[1]*r)*cos(de))-Math.tan(c[1]*r)*Math.tan(de))/r;return isNaN(h)?null:mod(Math.round(720-4*(c[2]-h)-eq+off),DAY)}
+const plan=()=>{const len=Math.max(300,mod(S.bed-S.wake,DAY)||960),wind=len-180,s=sunset(),x=s===null?null:mod(s-S.wake,DAY),late=x!==null&&x>120&&x<wind?x:null;return{len,wind,late,s}};
+const lerp=(a,b,p)=>a+(b-a)*p;
+function kel(K){const t=K/100,c=v=>Math.max(0,Math.min(255,v))/255;return[1,c(99.4708025861*Math.log(t)-161.1195681661),t<=19?0:c(138.5177312231*Math.log(t-10)-305.0447927307)]}
+function at(min){const P=plan(),x=mod(min-S.wake,DAY);let K=6500,ph='day',red=0;
+  if(x<120)ph='morning';
+  const from=P.late??P.wind-60;
+  if(x>=from&&x<P.wind){K=lerp(6500,4000,(x-from)/(P.wind-from));ph=P.late!==null?'late':'day'}
+  else if(x>=P.wind&&x<P.len){ph='wind';const k=[4000,3400,2700,1900],h=(x-P.wind)/60,i=Math.min(2,Math.floor(h));K=lerp(k[i],k[i+1],h-i)}
+  else if(x>=P.len){ph='night';K=1900;red=Math.min(1,(x-P.len)/60);const up=(x-(DAY-30))/30;if(up>0){K=lerp(1900,6500,up);red=1-Math.min(1,up*3)}}
+  if(K<6500)K=Math.max(1900,Math.min(6500,6500-(6500-K)*(1+S.warm/100)));
+  const g=kel(K);return{ph,K,red,g:[1,lerp(g[1],0,red),lerp(g[2],0,red)],P}}
+const score=g=>(1.5*g[0]**2.2+29.1*g[1]**2.2+33.7*g[2]**2.2)/64.3*100;
+const tf=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}),T=m=>m===null?'None':tf.format(new Date(2026,0,5,0,mod(Math.round(m),DAY))).toLowerCase();
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+
+/* ring: noon at the top */
+const pt=(r,m)=>{const a=(m-720)/DAY*2*Math.PI;return[160+r*Math.sin(a),160-r*Math.cos(a)]};
+const RING={morning:'#ffc400',day:'#ffffff',late:'#ff6a2b',wind:'#c8342a',night:'#5e0b14'};
+function ring(P){const W=S.wake,seg=[['morning',0,120],['day',120,P.late??P.wind],P.late!==null&&['late',P.late,P.wind],['wind',P.wind,P.len],['night',P.len,DAY]].filter(Boolean);
+  $('#arcs').innerHTML=seg.map(([n,a,b])=>{const p=pt(142,W+a+5),q=pt(142,W+b-5);return `<path stroke="${RING[n]}" d="M${p}A142 142 0 ${b-a-10>720?1:0} 1 ${q}"/>`}).join('')}
+
+function draw(){
+  const m=pv??nowMin(),c=at(m),P=c.P,on=S.on,g=on?c.g:[1,1,1],d=Math.pow(1-S.dim/100,1/2.2);
+  root.dataset.phase=c.ph;$('#app').classList.toggle('off',!on);
+  $('#tint').style.backgroundColor=$('#lamp').hidden?`rgb(${g.map(v=>Math.round(v*d*255))})`:'#fff';
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--bg').trim();
+  ring(P);const k=pt(142,m);$('#knob').setAttribute('transform',`translate(${k})`);$('#knob').setAttribute('aria-valuenow',m);$('#knob').setAttribute('aria-valuetext',T(m));
+  $('#sw').setAttribute('aria-checked',on);$('#sw b').textContent=on?'On':'Off';$('#sw span').textContent=on?'Tap to turn off':'Tap to turn on';
+  $('#clock').textContent=pv===null?`Now ${T(m)}. Drag the ring to look ahead.`:`Preview ${T(m)}`;$('#back').hidden=pv===null;
+  const wind=T(S.wake+P.wind),bed=T(S.wake+P.len),cut=Math.round((100-score(c.g))/5)*5,less=cut>=10?` This tint cuts body-clock light by ${cut>=95?'over 90':'about '+cut}%.`:'';
+  const say={morning:['Good morning','True color now. A few minutes outside beats any screen.'],day:[`True color until ${T(P.late!==null?P.s:S.wake+P.wind-60)}`,'Then the light warms up slowly.'],late:['The light is warming up',`Wind-down starts at ${wind}.${less}`],wind:['Winding down',`Red light takes over at ${bed}.${less}`],night:['Red light until morning',`True color is back at ${T(S.wake)}.${less}`]}[c.ph];
+  $('#h').textContent=on?say[0]:'Light Tuner is off';$('#p').textContent=on?say[1]:'You are seeing true color. Tap the circle to follow your day again.';
+  $('#tS').textContent=T(P.s);
+  $('#sunNote').textContent=S.sunDay===today()?'Done today':'Morning light';
+  $$('.vWind').forEach(e=>e.textContent=wind);$$('.vWake').forEach(e=>e.textContent=T(S.wake));
+  const two=n=>String(n).padStart(2,'0');if(document.activeElement!==$('#iW'))$('#iW').value=two(S.wake/60|0)+':'+two(S.wake%60);if(document.activeElement!==$('#iB'))$('#iB').value=two(S.bed/60|0)+':'+two(S.bed%60);
+  $('#iC').value=S.city;$('#iK').value=S.warm;$('#iD').value=S.dim;$('#oK').textContent=S.warm===0?'Standard':S.warm>0?'Warmer':'Softer';$('#oD').textContent=S.dim?S.dim+'% dimmer':'Off';
+}
+$('#sw').onclick=()=>{S.on=!S.on;save();draw()};$('#back').onclick=()=>{pv=null;draw()};
+const svg=$('.dial svg');let drag=false;
+const move=e=>{const b=svg.getBoundingClientRect(),a=Math.atan2(e.clientX-b.left-b.width/2,-(e.clientY-b.top-b.height/2));pv=mod(Math.round((a/(2*Math.PI)*DAY+720)/5)*5,DAY);draw()};
+for(const el of[$('.hit'),$('#knob')]){el.addEventListener('pointerdown',e=>{drag=true;try{el.setPointerCapture(e.pointerId)}catch{}move(e);e.preventDefault()});el.addEventListener('pointermove',e=>drag&&move(e));for(const n of['pointerup','pointercancel'])el.addEventListener(n,()=>drag=false)}
+$('#knob').addEventListener('keydown',e=>{const s={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15}[e.key];if(s){pv=mod((pv??nowMin())+s,DAY);draw();e.preventDefault()}if(e.key==='Escape'){pv=null;draw()}});
+
+/* panels */
+let last=null,stop=()=>{},lock=null;
+const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};
+function run(sec,tick,end){stop();const t0=performance.now();let dead=false;awake();const f=()=>{if(dead)return;const s=(performance.now()-t0)/1000;if(s>=sec){dead=true;tick(sec);end();return}tick(s);requestAnimationFrame(f)};const iv=setInterval(()=>{if(document.hidden)f()},1000);requestAnimationFrame(f);stop=()=>{dead=true;clearInterval(iv);try{lock?.release()}catch{}lock=null;stop=()=>{}}}
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')},press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const start={sun(){sunReset()},eye(){eyeRun()},air(){airReset()},lamp(){lampRun()}};
+function open(id){last=document.activeElement;$('#'+id).hidden=false;$('#app').inert=true;$('#'+id).scrollTop=0;$('#'+id+' [data-close]').focus({preventScroll:true});start[id]?.();draw()}
+function close(){stop();$$('.panel').forEach(p=>p.hidden=true);$('#app').inert=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});draw();last?.focus({preventScroll:true})}
+$$('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));$$('[data-close]').forEach(b=>b.onclick=close);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$$('.panel').some(p=>!p.hidden))close()});
+
+let sunM=10;const sunY=p=>$('#sunDisc').setAttribute('cy',lerp(270,92,p));
+function sunReset(){stop();$('#sunT').textContent=mmss(sunM*60);$('#sunC').textContent='Pick your sky, then step out';$('#sunGo').textContent='Start';$('#sunChips').hidden=false;sunY(0)}
+$('#sunChips').onclick=e=>{const b=e.target.closest('button');if(b){sunM=+b.dataset.m;press($('#sunChips'),b);sunReset()}};
+$('#sunGo').onclick=()=>{if($('#sunGo').textContent==='Stop')return sunReset();$('#sunGo').textContent='Stop';$('#sunChips').hidden=true;$('#sunC').textContent='Enjoy the light. Phone down is fine.';run(sunM*60,s=>{$('#sunT').textContent=mmss(sunM*60-s);sunY(s/(sunM*60))},()=>{S.sunDay=today();save();$('#sunC').textContent='Done for today. Nice work.';$('#sunGo').textContent='Start again'})};
+
+function eyeRun(){const C=['Look at the farthest thing you can see','Let your view go wide, edge to edge','Blink slowly, all the way closed'];run(20,s=>{$('#eyeT').textContent=Math.ceil(20-s);const c=C[Math.min(2,s/7|0)];if($('#eyeC').textContent!==c)$('#eyeC').textContent=c;const w=s/20*205;$('#wide').setAttribute('x',200-w);$('#wide').setAttribute('width',2*w)},()=>{$('#eyeC').textContent='Done. Back to it when you are ready.'})}
+$('#eyeGo').onclick=eyeRun;
+
+let airM=5;const calm=matchMedia('(prefers-reduced-motion:reduce)'),ease=p=>.5-Math.cos(Math.PI*p)/2,orb=v=>$('#orb').style.transform=`scale(${calm.matches?.8:v})`;
+function airReset(){stop();$('#airT').textContent=mmss(airM*60);$('#airC').textContent='Two breaths in through the nose, one long breath out';$('#airGo').textContent='Start';$('#airChips').hidden=false;orb(.42)}
+$('#airChips').onclick=e=>{const b=e.target.closest('button');if(b){airM=+b.dataset.m;press($('#airChips'),b);airReset()}};
+$('#airGo').onclick=()=>{if($('#airGo').textContent==='Stop')return airReset();$('#airGo').textContent='Stop';$('#airChips').hidden=true;run(airM*60,s=>{$('#airT').textContent=mmss(airM*60-s);const x=s%11;let c,v;if(x<3){c='Breathe in';v=lerp(.42,.84,ease(x/3))}else if(x<4.2){c='A little more';v=lerp(.84,1,ease((x-3)/1.2))}else{c='Long breath out';v=lerp(1,.42,ease((x-4.2)/6.8))}if($('#airC').textContent!==c)$('#airC').textContent=c;orb(v)},()=>{$('#airC').textContent='Done. Breathe normally.';$('#airGo').textContent='Start again';$('#airChips').hidden=false;orb(.42)})};
+
+let lampM=20,lampRed=false,quiet=0;const wakeUp=()=>{$('#lamp').classList.remove('quiet');clearTimeout(quiet);quiet=setTimeout(()=>$('#lamp').classList.add('quiet'),6000)};
+function lampRun(){wakeUp();run(lampM*60,s=>{const p=s/(lampM*60),b=Math.pow(1-p,1.2),a=kel(1900),r=lampRed?1:Math.min(1,p*1.6),c=[b,lerp(a[1],0,r)*b,0];$('#glow').style.background=`rgb(${c.map(v=>Math.round(v*255))})`;$('#lampC').textContent=mmss(lampM*60-s)+' until dark'},()=>{$('#glow').style.background='#000';$('#lampC').textContent='Good night'})}
+$('#lamp').addEventListener('pointerdown',wakeUp);$('#lamp').addEventListener('focusin',wakeUp);
+$('#lampCol').onclick=e=>{const b=e.target.closest('button');if(b){lampRed=b.dataset.c==='red';press($('#lampCol'),b);lampRun()}};$('#lampChips').onclick=e=>{const b=e.target.closest('button');if(b){lampM=+b.dataset.m;press($('#lampChips'),b);lampRun()}};
+
+/* setup, settings, studies */
+const os=k=>{$('#ios').hidden=k!=='ios';$('#and').hidden=k==='ios';press($('#os'),$(`[data-os=${k}]`))};$('#os').onclick=e=>{const b=e.target.closest('button');if(b)os(b.dataset.os)};os(/android/i.test(navigator.userAgent)?'and':'ios');
+$('#iC').innerHTML=(S.city<0?'<option value="-1">My time zone</option>':'')+CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+const tm=(el,k)=>el.onchange=()=>{const[h,m]=el.value.split(':').map(Number);if(!isNaN(m)){S[k]=h*60+m;save();draw()}};tm($('#iW'),'wake');tm($('#iB'),'bed');
+for(const[q,k]of[['#iC','city'],['#iK','warm'],['#iD','dim']])$(q).oninput=e=>{S[k]=+e.target.value;save();draw()};
+$('#reset').onclick=()=>{S=base();pv=null;save();draw()};
+const ST=[['Warm, dim evenings','Strong','An expert panel advises keeping body-clock light very low for the last 3 hours before bed, and bright by day.','Brown and colleagues, PLOS Biology, 2022','https://pmc.ncbi.nlm.nih.gov/articles/PMC8929548'],
+['Cells in the eye set your clock','Foundation','Brown University researchers found light-sensing cells in the rat retina that report to the body clock. They respond most to blue-green light.','Berson, Dunn and Takao, Science, 2002','https://ui.adsabs.harvard.edu/abs/2002Sci...295.1070B/abstract'],
+['Go outside','Large, but a link only','Among more than 400,000 UK adults, more daylight hours outdoors went with better mood and sleep. The 10 and 20 minute timers follow public advice from Stanford’s Andrew Huberman, not a trial.','Burns and colleagues, Journal of Affective Disorders, 2021','https://pmc.ncbi.nlm.nih.gov/articles/PMC8892387'],
+['Breathe','Moderate','Stanford researchers tested 5 minutes a day for 28 days in 108 people. Slow double-inhale sighs lifted mood more than mindfulness did. Sleep did not change.','Balban, Spiegel, Huberman and colleagues, Cell Reports Medicine, 2023','https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947'],
+['Rest my eyes','Mixed','A major review says better blinking and regular breaks may ease screen strain, and blue-light blocking does not appear to. The wide-view step is a Huberman suggestion; we found no trial of it.','TFOS Lifestyle Workshop, The Ocular Surface, 2023','https://publications.aston.ac.uk/id/eprint/45013'],
+['Fade to dark','Small study','In 20 healthy adults, one night asleep in room light raised heart rate and next-morning insulin resistance, compared with near-darkness.','Mason, Zee and colleagues, PNAS, 2022','https://pmc.ncbi.nlm.nih.gov/articles/PMC8944904'],
+['Night light and mood','Mice only','Researchers at the National Institute of Mental Health traced a separate path from the eye to brain areas that affect mood.','Fernandez, Hattar and colleagues, Cell, 2018','https://pubmed.ncbi.nlm.nih.gov/30173913/'],
+['What this app does not do','Not included','Eye-nerve regrowth work from Huberman’s Stanford lab used gene therapy in mice. Red-light eyesight studies used special lamps. A phone can do neither.','Lim, Huberman and colleagues, Nature Neuroscience, 2016','https://www.nei.nih.gov/about/news-and-events/news/use-it-or-lose-it-visual-activity-regenerates-neural-connections-between-eye-and-brain']];
+$('#studies').innerHTML=ST.map(s=>`<div class="study"><b>${s[0]}</b><i>Evidence: ${s[1]}</i><span>${s[2]}</span><a href="${s[4]}" target="_blank" rel="noopener">${s[3]}</a></div>`).join('');
+draw();setInterval(()=>{if(pv===null&&!drag)draw()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+}
+</script>
+</body>
+</html>

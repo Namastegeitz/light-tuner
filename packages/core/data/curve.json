@@ -1,0 +1,27 @@
+{
+  "wakeFadeMinutes": 30,
+  "morningMinutes": 120,
+  "windDownMinutes": 180,
+  "nightFadeMinutes": 60,
+  "easeMinutes": 60,
+  "minimumDayMinutes": 300,
+  "brightnessFloor": 0.2,
+  "full": { "kelvin": 6500, "brightness": 1 },
+  "late": { "kelvin": 4000, "brightness": 0.6 },
+  "windDown": [
+    { "kelvin": 4000, "brightness": 0.6 },
+    { "kelvin": 3400, "brightness": 0.45 },
+    { "kelvin": 2700, "brightness": 0.3 },
+    { "kelvin": 1900, "brightness": 0.15 }
+  ],
+  "night": { "brightness": 0.08 },
+  "bulbs": {
+    "morning": { "kelvin": 6500, "brightness": 1 },
+    "day": { "kelvin": 5000, "brightness": 1 },
+    "late": { "kelvin": 3000, "brightness": 0.7 },
+    "windDownStart": { "kelvin": 2700, "brightness": 0.5 },
+    "windDownEnd": { "kelvin": 1900, "brightness": 0.1 },
+    "night": { "brightness": 0 },
+    "nightIfTurnedOn": { "brightness": 0.05 }
+  }
+}

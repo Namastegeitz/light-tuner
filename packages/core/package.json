@@ -1,0 +1,14 @@
+{
+  "name": "@light-tuner/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": { ".": "./src/index.ts", "./studies": "./data/studies.json", "./curve.json": "./data/curve.json" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "curve": "node scripts/print-curve.ts",
+    "vectors": "node scripts/export-vectors.ts"
+  }
+}
