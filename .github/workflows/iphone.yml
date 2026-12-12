@@ -32,7 +32,8 @@ jobs:
             -resultBundlePath ../../ios-results CODE_SIGNING_ALLOWED=NO test > ../../ios-build.log 2>&1
       - name: Summary of errors and test results
         if: always()
-        run: grep -E "error:|warning: .*deprecated|\*\* (BUILD|TEST)|Test Case .* (passed|failed)|Executed" ios-build.log | awk '!seen[$0]++' | head -150
+        run: |
+          grep -E "error:|warning: .*deprecated|\*\* (BUILD|TEST)|Test Case .* (passed|failed)|Executed" ios-build.log | awk '!seen[$0]++' | head -150
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: iphone-results, path: "ios-build.log\nios-results" }
